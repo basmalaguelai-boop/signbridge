@@ -56,7 +56,7 @@ export default function TrainPanel({ model, learned, onTrained }) {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Every recording made below is a take of one hand. Training averages those takes into one prototype per
-            word, right in this browser, and keeps it on this device — so the vocabulary grows past the 13 starter signs
+            word, right in this browser, and keeps it on this device — so the vocabulary grows past the starter signs
             instead of waiting for a notebook export. {MIN_TAKES} takes per word minimum.
           </p>
         </div>

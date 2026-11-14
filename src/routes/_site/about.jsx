@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_site/about")({
 });
 
 const LIMITS = [
-  "13 signs is a vocabulary, not sign language.",
+  "13 whole signs and a 26-letter alphabet: spelling reaches every word, but it is slow and it is not a full sign language.",
   "No grammar and no facial expression: we read hand landmarks only.",
   "Nour is a mascot standing in for a human signer. She is not one.",
 ];
@@ -31,11 +31,11 @@ const STEPS = [
   },
   {
     title: "3 · The other direction is drawn, not filmed",
-    body: "Speech becomes text with the browser's Web Speech API. Every word is then signed by Nour: her two hands are placed finger by finger from 21 landmark points per hand, one recorded frame at a time, at a speed the deaf user chooses. Words outside the vocabulary are fingerspelled letter by letter and labelled “(fingerspelled)”.",
+    body: "Speech becomes text with the browser's Web Speech API. Every word is then signed by Nour: her two hands are placed finger by finger from 21 landmark points per hand, one recorded frame at a time, at a speed the deaf user chooses. A dictionary of everyday words is signed as whole signs; anything outside it is fingerspelled letter by letter and labelled “(fingerspelled)”.",
   },
   {
     title: "4 · One sign, one sentence",
-    body: "Thirteen words cannot carry a conversation, so the signing side is not limited to them. A read sign opens the sentences that sign usually starts (HELLO offers “Hello, how are you?”), signs collect in a sentence until the user sends it, and a phrase board sends whole lines in one tap. The camera still reads only those 13 signs: the rest is scripting we show openly, never sold as recognition.",
+    body: "The signing side does not stop at the read vocabulary. A read sign opens the sentences that sign usually starts (HELLO offers “Hello, how are you?”), signs collect in a sentence until the user sends it, and a phrase board sends whole lines in one tap. On the camera side, the model reads 13 whole signs and any word can be spelled letter by letter in the spelling mode: nothing else is presented as recognition.",
   },
 ];
 

@@ -9,6 +9,8 @@
 // (landmarks -> 84 numbers -> softmax -> mascot) run end to end before the
 // notebook exports a trained model.json.
 
+import { EXTRA_SIGNS, MOTIONS } from "@/lib/lexicon";
+
 const D = Math.PI / 180;
 
 const FINGERS = [
@@ -80,7 +82,7 @@ export function buildVector(right, left) {
   return [...handVector(right), ...handVector(left)];
 }
 
-export const SIGNS = [
+const CORE_SIGNS = [
   { label: "HELLO", right: { curl: [0, 0, 0, 0, 0], spread: 14, tilt: -6 } },
   { label: "YES", right: { curl: [0.85, 1, 1, 1, 1] } },
   { label: "NO", right: { curl: [0.9, 0.55, 0.55, 1, 1] } },
@@ -95,6 +97,15 @@ export const SIGNS = [
   { label: "YOU", right: { curl: [0.6, 0.02, 1, 1, 1], tilt: -42 } },
   { label: "NAME", right: { curl: [0.9, 0.05, 0.05, 1, 1] }, left: { curl: [0.9, 0.05, 0.05, 1, 1], tilt: 14 } },
 ];
+
+// The thirteen the camera can read, then the rest of the everyday lexicon Nour
+// signs for the hearing side of the call. A word the camera already reads keeps
+// its starter pose and movement.
+const CORE_LABELS = new Set(CORE_SIGNS.map((sign) => sign.label));
+export const EXTRA_WORDS = EXTRA_SIGNS.filter((sign) => !CORE_LABELS.has(sign.label));
+export const SIGNS = [...CORE_SIGNS, ...EXTRA_WORDS];
+export const READABLE_SIGNS = CORE_SIGNS.map((sign) => sign.label);
+export const SIGN_COUNT = SIGNS.length;
 
 // Rough handshapes for fingerspelling. Movement between letters is what carries
 // meaning in a real manual alphabet; here each letter is a still hand.
@@ -144,7 +155,7 @@ export function isKnownSign(word) {
 // How each sign moves, in mascot pixels: [rx, ry, tilt, scale]. Positive rx
 // brings both hands towards the centre, negative takes them apart. Movement is
 // half of a sign, so these paths belong to the vocabulary, not to decoration.
-const PATHS = {
+const CORE_PATHS = {
   HELLO: [[-2, 0, -4, 1], [-16, -4, 14, 1], [-2, -2, -6, 1], [-16, -4, 14, 1], [-2, 0, -4, 1]],
   YES: [[0, -6, 0, 1], [0, 12, 0, 1], [0, -4, 0, 1], [0, 12, 0, 1], [0, -4, 0, 1]],
   NO: [[0, 0, 0, 1], [6, -6, -4, 1], [-2, 2, 4, 1], [6, -6, -4, 1], [0, 0, 0, 1]],
@@ -161,6 +172,15 @@ const PATHS = {
 };
 
 const STILL = [[0, 0, 0, 1], [0, -2, 0, 1], [0, 0, 0, 1]];
+
+// Every word's movement, keyed by label: the 13 starter signs keep their own
+// authored paths, the rest of the lexicon picks its motion by name.
+const PATHS = {
+  ...CORE_PATHS,
+  ...Object.fromEntries(EXTRA_WORDS.map((sign) => [sign.label, MOTIONS[sign.path] || STILL])),
+};
+
+const DIGITS = { 0: "ZERO", 1: "ONE", 2: "TWO", 3: "THREE", 4: "FOUR", 5: "FIVE", 6: "SIX", 7: "SEVEN", 8: "EIGHT", 9: "NINE" };
 
 export function framesForWord(word) {
   const clean = (word || "").trim().toUpperCase();
@@ -181,9 +201,24 @@ export function framesForWord(word) {
     return { frames, fingerspelled: false, known: true };
   }
 
-  const letters = clean.replace(/[^A-Z]/g, "").split("");
+  const letters = clean.replace(/[^A-Z0-9]/g, "").split("");
   const frames = [];
   for (const letter of letters) {
+    // A number in the text is signed as that number, spelled only if we have no sign for it.
+    const numberSign = DIGITS[letter] ? SIGNS.find((item) => item.label === DIGITS[letter]) : null;
+    if (numberSign) {
+      const path = PATHS[numberSign.label] || STILL;
+      for (const [rx = 0, ry = 0, tilt = 0, scale = 1] of path.slice(0, 3)) {
+        frames.push({
+          right: makeHand({ ...numberSign.right, tilt: (numberSign.right.tilt || 0) + tilt }),
+          left: null,
+          letter,
+          motion: { rx, ry, scale },
+        });
+      }
+      continue;
+    }
+
     const pose = letterPose(letter);
     for (let repeat = 0; repeat < 2; repeat += 1) {
       frames.push({

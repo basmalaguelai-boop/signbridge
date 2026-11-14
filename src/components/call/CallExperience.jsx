@@ -29,6 +29,7 @@ export default function CallExperience({ initialCode = "" }) {
   const peerVideoRef = useRef(null);
 
   const [reading, setReading] = useState(false);
+  const [mode, setMode] = useState("signs");
   const [captions, setCaptions] = useState([]);
   const [joinCode, setJoinCode] = useState(initialCode);
   const [autoJoined, setAutoJoined] = useState(false);
@@ -142,9 +143,12 @@ export default function CallExperience({ initialCode = "" }) {
     videoRef: selfVideoRef,
     overlayRef: selfOverlayRef,
     active: reading,
-    // A read sign joins the sentence being built instead of firing a line of its own.
+    mode,
+    // A read sign joins the sentence being built instead of firing a line of its own;
+    // spelled letters join the word in progress, without spaces.
     onWord: (word) =>
       setDraft((previous) => {
+        if (mode === "spell") return `${previous}${word}`.slice(0, 40);
         const tokens = previous.trim().split(/\s+/).filter(Boolean);
         if (tokens.length >= 12) return previous;
         return previous ? `${previous} ${word}` : word;
@@ -261,6 +265,8 @@ export default function CallExperience({ initialCode = "" }) {
           status={readStatus}
           readout={readout}
           error={readError}
+          mode={mode}
+          onModeChange={setMode}
         />
 
         <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />

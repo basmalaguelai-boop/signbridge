@@ -42,8 +42,8 @@ export default function Layout() {
       <footer className="mt-16 border-t border-border/70">
         <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p className="max-w-xl leading-relaxed">
-            SignBridge is a prototype with a 13-sign vocabulary. It is not an interpreter and does not replace a
-            qualified sign language interpreter.
+            SignBridge is a prototype: 13 signs are read by the model, anything else is spelled letter by letter. It is
+            not an interpreter and does not replace a qualified sign language interpreter.
           </p>
           <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground/80">AI + Health track</p>
         </div>

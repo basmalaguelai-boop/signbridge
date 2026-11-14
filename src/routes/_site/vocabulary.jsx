@@ -5,6 +5,8 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { loadModel } from "@/lib/classifier";
 import { readLearned } from "@/lib/learnedModel";
+import { SIGN_COUNT } from "@/lib/signPoses";
+import { LETTERS } from "@/lib/letters";
 import SignTable from "@/components/vocabulary/SignTable";
 import AddSignRecorder from "@/components/vocabulary/AddSignRecorder";
 import TrainPanel from "@/components/vocabulary/TrainPanel";
@@ -13,8 +15,11 @@ export const Route = createFileRoute("/_site/vocabulary")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Vocabulary — the 13 signs SignBridge knows" },
-      { name: "description", content: "Every sign the model knows, its measured accuracy, and how to record a new one." },
+      { title: "Vocabulary — what SignBridge reads and signs" },
+      {
+        name: "description",
+        content: "The signs the camera reads, the whole alphabet it can spell, the words Nour signs, and how to record a new one.",
+      },
     ],
   }),
   component: VocabularyPage,
@@ -81,11 +86,12 @@ function VocabularyPage() {
       <header>
         <p className="eyebrow">Vocabulary</p>
         <h1 className="mt-3 text-3xl font-semibold leading-tight text-white sm:text-[40px]">
-          {labels.length || 13} signs, and how sure we are about each one.
+          {labels.length || 13} signs the camera reads, the whole alphabet, and {SIGN_COUNT} words Nour signs.
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          Every sign the classifier knows, with the accuracy measured in the notebook. Record a word a few times, press
-          Train, and it starts being recognised on this device — the vocabulary is not capped at the 13 starter signs.
+          Every sign the classifier knows, with the accuracy measured in the notebook. Anything outside this list can
+          still be signed and read one letter at a time in spelling mode, which reaches every word of the language.
+          Record a word a few times, press Train, and it starts being recognised on this device.
         </p>
       </header>
 
@@ -111,6 +117,25 @@ function VocabularyPage() {
           learnedLabels={learnedLabels}
         />
       </div>
+
+      <section className="mt-6 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-sm font-semibold text-white">The alphabet, read in “Spell A–Z” mode</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          {SIGN_COUNT} everyday words are signed as whole signs by Nour, and everything outside that list is spelled
+          letter by letter. On the camera side the same letters are read one at a time, so any word can be written —
+          slowly, but without a limit on the vocabulary.
+        </p>
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          {LETTERS.map((letter) => (
+            <li
+              key={letter}
+              className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-white/[0.03] font-mono text-xs text-white"
+            >
+              {letter}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <div className="mt-6">
         <TrainPanel model={model} learned={learned} onTrained={() => setRefreshKey((key) => key + 1)} />

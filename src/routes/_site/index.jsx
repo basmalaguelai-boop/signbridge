@@ -19,8 +19,8 @@ export const Route = createFileRoute("/_site/")({
 const LIMITS = [
   {
     icon: Hand,
-    title: "13 signs, not a language",
-    body: "A deaf student can sign HELLO, HELP or MORE here. One sign opens the sentences it usually starts, and the phrase board sends whole lines, because a conversation cannot be held in 13 words. The camera still reads 13 signs only.",
+    title: "Every word, one letter at a time",
+    body: "The camera reads 13 whole signs and the whole alphabet, so any word can be spelled letter by letter — and Nour signs a dictionary of everyday words, spelling whatever is outside it. Spelling is slow, and none of this is a full sign language.",
   },
   {
     icon: MessageSquare,
@@ -78,7 +78,7 @@ function CallPage() {
             to="/vocabulary"
             className="rounded-xl border border-border bg-white/[0.03] px-4 py-2.5 font-semibold text-white"
           >
-            See the 13 signs
+            See the vocabulary
           </Link>
           <Link to="/about" className="px-1 py-2.5 font-medium text-muted-foreground underline-offset-4 hover:text-white hover:underline">
             How the AI works, and where it fails

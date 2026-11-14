@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { loadHandLandmarker, splitHands, drawOverlay } from "@/lib/mediapipe";
 import { classify, loadModel, SignVote } from "@/lib/classifier";
 import { buildVector } from "@/lib/signPoses";
+import { matchLetter } from "@/lib/letters";
 
 const EMPTY_READOUT = { label: null, guess: null, confidence: 0, distance: null, rejected: false, hands: 0 };
 
-export default function useSignRecognition({ videoRef, overlayRef, active, onWord }) {
+export default function useSignRecognition({ videoRef, overlayRef, active, onWord, mode = "signs" }) {
   const [status, setStatus] = useState("idle"); // idle | loading | reading | error
   const [readout, setReadout] = useState(EMPTY_READOUT);
   const [error, setError] = useState("");
@@ -27,7 +28,9 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
     let lastRun = 0;
     let lastPublish = 0;
     let lastLabel = null;
-    const votes = new SignVote();
+    const spelling = mode === "spell";
+    // Letters come and go faster than words, so the spelling vote is shorter.
+    const votes = new SignVote(spelling ? { size: 8, needed: 5, cooldownMs: 1100 } : undefined);
 
     setStatus("loading");
     setError("");
@@ -78,7 +81,9 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
           return;
         }
 
-        const outcome = classify(buildVector(right, left), model);
+        const outcome = spelling
+          ? letterOutcome(matchLetter(right || left))
+          : classify(buildVector(right, left), model);
         const word = votes.push(outcome.label);
 
         if (outcome.label !== lastLabel || now - lastPublish > 220) {
@@ -107,7 +112,21 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
       cancelled = true;
       cancelAnimationFrame(animationFrame);
     };
-  }, [active, videoRef, overlayRef]);
+  }, [active, videoRef, overlayRef, mode]);
 
   return { status, readout, error };
+}
+
+function letterOutcome(match) {
+  if (!match) {
+    return { label: null, guess: null, confidence: 0, distance: null, rejected: true, origin: null };
+  }
+  return {
+    label: match.rejected ? null : match.label,
+    guess: match.label,
+    confidence: match.confidence,
+    distance: match.distance,
+    rejected: match.rejected,
+    origin: match.rejected ? null : "letter",
+  };
 }

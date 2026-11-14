@@ -1,23 +1,38 @@
-export default function SignReaderPanel({ active, onToggle, hasCamera, status, readout, error }) {
-  const word = readout.label || (readout.rejected ? "sign?" : "—");
+const MODES = [
+  { id: "signs", label: "Signs" },
+  { id: "spell", label: "Spell A–Z" },
+];
+
+export default function SignReaderPanel({ active, onToggle, hasCamera, status, readout, error, mode, onModeChange }) {
+  const spelling = mode === "spell";
+  const word = readout.label || (readout.rejected ? (spelling ? "letter?" : "sign?") : "—");
+
   const helper = !hasCamera
     ? "Start your camera first — nothing leaves this device."
     : status === "loading"
       ? "Loading the hand model…"
       : status === "error"
         ? error
-        : readout.rejected
-          ? "The nearest sign the model knows is too far away, so we refuse to guess."
-          : readout.label
-            ? "Held for 8 of the last 12 frames, so it joined the sentence you are building."
-            : "Hold one hand up, palm or back towards the camera.";
+        : spelling
+          ? readout.rejected
+            ? "This hand is between two letters, so we refuse to guess one."
+            : readout.label
+              ? "Held steady, so it joined the word being spelled."
+              : "Form one letter at a time, palm to the camera, and hold it."
+          : readout.rejected
+            ? "The nearest sign the model knows is too far away, so we refuse to guess."
+            : readout.label
+              ? "Held for 8 of the last 12 frames, so it joined the sentence you are building."
+              : "Hold one hand up, palm or back towards the camera.";
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white">Sign to text</h2>
-          <p className="mt-1 text-xs text-muted-foreground">your hands, read on this device</p>
+          <h2 className="text-sm font-semibold text-white">{spelling ? "Letter to text" : "Sign to text"}</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {spelling ? "spell any word, read on this device" : "your hands, read on this device"}
+          </p>
         </div>
         <button
           type="button"
@@ -29,17 +44,35 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
               : "border-border bg-white/[0.03] text-muted-foreground hover:text-white"
           } disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          {active ? "Stop reading" : "Read my signs"}
+          {active ? "Stop reading" : spelling ? "Read my letters" : "Read my signs"}
         </button>
       </div>
 
+      <div className="mt-3 flex gap-1 rounded-full border border-border bg-black/25 p-1">
+        {MODES.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onModeChange(item.id)}
+            className={`h-7 flex-1 rounded-full text-[11px] font-semibold transition-colors ${
+              mode === item.id ? "bg-primary/25 text-white" : "text-muted-foreground hover:text-white"
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       <div className="mt-4 rounded-xl border border-border bg-black/25 px-4 py-4">
-        <p className="eyebrow">Now seeing</p>
+        <p className="eyebrow">{spelling ? "Now spelling" : "Now seeing"}</p>
         <p className="mt-1 font-heading text-3xl font-semibold tracking-tight text-white">{word}</p>
         {readout.origin === "learned" && (
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sign">
             learned on this device
           </p>
+        )}
+        {readout.origin === "letter" && (
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sign">fingerspelled</p>
         )}
 
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border/70 pt-3 text-xs">
@@ -62,9 +95,10 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
 
       <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{helper}</p>
       <p className="mt-2 border-l-2 border-sign/60 pl-3 text-xs leading-relaxed text-muted-foreground">
-        The classifier is over-confident on signs it has never seen. Distance to the nearest learned sign is what
-        protects us, so an unknown hand shows <span className="font-mono text-white">sign?</span> instead of a wrong
-        word.
+        {spelling
+          ? "Spelling covers every word there is: form the letters one by one and they collect into a word. Letters that look alike are kept apart by a narrow acceptance radius, so an unclear hand shows"
+          : "The classifier is over-confident on signs it has never seen. Distance to the nearest learned sign is what protects us, so an unknown hand shows"}{" "}
+        <span className="font-mono text-white">{spelling ? "letter?" : "sign?"}</span> instead of a wrong word.
       </p>
     </section>
   );
