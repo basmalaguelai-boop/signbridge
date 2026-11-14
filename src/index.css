@@ -13,7 +13,7 @@
     --popover: 215 21% 12%;
     --popover-foreground: 211 34% 93%;
 
-    --primary: 228 89% 63%;
+    --primary: 263 70% 58%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 215 20% 16%;
@@ -22,17 +22,18 @@
     --muted: 215 20% 15%;
     --muted-foreground: 212 12% 63%;
 
-    --accent: 170 45% 45%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 215 20% 16%;
+    --accent-foreground: 211 34% 93%;
 
     --destructive: 0 72% 56%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 210 21% 19%;
     --input: 210 21% 20%;
-    --ring: 228 89% 63%;
+    --ring: 263 70% 58%;
 
-    --sign: 170 45% 45%;
+    --sign: 35 92% 55%;
+    --sign-foreground: 27 80% 8%;
 
     --radius: 0.875rem;
 
@@ -41,20 +42,20 @@
     --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --chart-1: 228 89% 63%;
-    --chart-2: 170 45% 45%;
-    --chart-3: 38 92% 60%;
-    --chart-4: 280 65% 65%;
-    --chart-5: 340 75% 62%;
+    --chart-1: 263 70% 58%;
+    --chart-2: 35 92% 55%;
+    --chart-3: 292 60% 62%;
+    --chart-4: 24 92% 60%;
+    --chart-5: 47 92% 58%;
 
     --sidebar-background: 215 21% 9%;
     --sidebar-foreground: 211 34% 93%;
-    --sidebar-primary: 228 89% 63%;
+    --sidebar-primary: 263 70% 58%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 215 20% 15%;
     --sidebar-accent-foreground: 211 34% 93%;
     --sidebar-border: 210 21% 19%;
-    --sidebar-ring: 228 89% 63%;
+    --sidebar-ring: 263 70% 58%;
   }
 }
 

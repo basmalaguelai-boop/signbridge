@@ -1,0 +1,112 @@
+import { useEffect, useRef, useState } from "react";
+import { loadHandLandmarker, splitHands, drawOverlay } from "@/lib/mediapipe";
+import { classify, loadModel, SignVote } from "@/lib/classifier";
+import { buildVector } from "@/lib/signPoses";
+
+const EMPTY_READOUT = { label: null, guess: null, confidence: 0, distance: null, rejected: false, hands: 0 };
+
+export default function useSignRecognition({ videoRef, overlayRef, active, onWord }) {
+  const [status, setStatus] = useState("idle"); // idle | loading | reading | error
+  const [readout, setReadout] = useState(EMPTY_READOUT);
+  const [error, setError] = useState("");
+  const onWordRef = useRef(onWord);
+
+  useEffect(() => {
+    onWordRef.current = onWord;
+  }, [onWord]);
+
+  useEffect(() => {
+    if (!active) {
+      setStatus("idle");
+      setReadout(EMPTY_READOUT);
+      return undefined;
+    }
+
+    let cancelled = false;
+    let animationFrame = 0;
+    let lastRun = 0;
+    let lastPublish = 0;
+    let lastLabel = null;
+    const votes = new SignVote();
+
+    setStatus("loading");
+    setError("");
+
+    const run = async () => {
+      let landmarker;
+      let model;
+      try {
+        [landmarker, model] = await Promise.all([loadHandLandmarker(), loadModel()]);
+      } catch (loadError) {
+        if (!cancelled) {
+          setStatus("error");
+          setError(loadError?.message || "The hand model could not load.");
+        }
+        return;
+      }
+      if (cancelled) return;
+      setStatus("reading");
+
+      const loop = () => {
+        if (cancelled) return;
+        animationFrame = requestAnimationFrame(loop);
+
+        const video = videoRef.current;
+        if (!video || video.readyState < 2 || !video.videoWidth) return;
+
+        const now = performance.now();
+        if (now - lastRun < 60) return;
+        lastRun = now;
+
+        let result;
+        try {
+          result = landmarker.detectForVideo(video, now);
+        } catch {
+          return;
+        }
+
+        const { right, left } = splitHands(result);
+        drawOverlay(overlayRef?.current, video, [right, left]);
+
+        if (!right && !left) {
+          votes.push(null);
+          if (now - lastPublish > 250) {
+            lastPublish = now;
+            lastLabel = null;
+            setReadout(EMPTY_READOUT);
+          }
+          return;
+        }
+
+        const outcome = classify(buildVector(right, left), model);
+        const word = votes.push(outcome.label);
+
+        if (outcome.label !== lastLabel || now - lastPublish > 220) {
+          lastLabel = outcome.label;
+          lastPublish = now;
+          setReadout({
+            label: outcome.label,
+            guess: outcome.guess,
+            confidence: outcome.confidence,
+            distance: outcome.distance,
+            rejected: outcome.rejected,
+            hands: (right ? 1 : 0) + (left ? 1 : 0),
+          });
+        }
+
+        if (word) onWordRef.current?.(word);
+      };
+
+      animationFrame = requestAnimationFrame(loop);
+    };
+
+    run();
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(animationFrame);
+    };
+  }, [active, videoRef, overlayRef]);
+
+  return { status, readout, error };
+}

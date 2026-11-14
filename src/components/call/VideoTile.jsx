@@ -48,7 +48,7 @@ export default function VideoTile({
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                statusLabel === "Live" ? "bg-accent" : "bg-muted-foreground",
+                statusLabel === "Live" ? "bg-sign" : "bg-muted-foreground",
               )}
             />
             {statusLabel}

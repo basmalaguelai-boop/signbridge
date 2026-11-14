@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
 
 const SOURCE_STYLE = {
-  sign: { label: "sign", className: "border-accent/40 bg-accent/15 text-accent-foreground" },
-  speech: { label: "speech", className: "border-primary/40 bg-primary/15 text-white" },
+  sign: { label: "sign", className: "border-sign/50 bg-sign/10 text-sign" },
+  speech: { label: "speech", className: "border-primary/50 bg-primary/15 text-violet-300" },
 };
 
 export default function CaptionStrip({ lines = [], emptyText, className = "" }) {

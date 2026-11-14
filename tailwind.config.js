@@ -1,5 +1,7 @@
 import animate from "tailwindcss-animate";
 
+const token = (name) => `hsl(var(--${name}) / <alpha-value>)`;
+
 /** @type {import('tailwindcss').Config} */
 export default {
     darkMode: ["class"],
@@ -13,55 +15,59 @@ export default {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
-  			background: 'hsl(var(--background))',
-  			foreground: 'hsl(var(--foreground))',
+  			background: token('background'),
+  			foreground: token('foreground'),
   			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
+  				DEFAULT: token('card'),
+  				foreground: token('card-foreground')
   			},
   			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
+  				DEFAULT: token('popover'),
+  				foreground: token('popover-foreground')
   			},
   			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
+  				DEFAULT: token('primary'),
+  				foreground: token('primary-foreground')
   			},
   			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
+  				DEFAULT: token('secondary'),
+  				foreground: token('secondary-foreground')
   			},
   			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
+  				DEFAULT: token('muted'),
+  				foreground: token('muted-foreground')
   			},
   			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
+  				DEFAULT: token('accent'),
+  				foreground: token('accent-foreground')
+  			},
+  			sign: {
+  				DEFAULT: token('sign'),
+  				foreground: token('sign-foreground')
   			},
   			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
+  				DEFAULT: token('destructive'),
+  				foreground: token('destructive-foreground')
   			},
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
+  			border: token('border'),
+  			input: token('input'),
+  			ring: token('ring'),
   			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
+  				'1': token('chart-1'),
+  				'2': token('chart-2'),
+  				'3': token('chart-3'),
+  				'4': token('chart-4'),
+  				'5': token('chart-5')
   			},
   			sidebar: {
-  				DEFAULT: 'hsl(var(--sidebar-background))',
-  				foreground: 'hsl(var(--sidebar-foreground))',
-  				primary: 'hsl(var(--sidebar-primary))',
-  				'primary-foreground': 'hsl(var(--sidebar-primary-foreground))',
-  				accent: 'hsl(var(--sidebar-accent))',
-  				'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
-  				border: 'hsl(var(--sidebar-border))',
-  				ring: 'hsl(var(--sidebar-ring))'
+  				DEFAULT: token('sidebar-background'),
+  				foreground: token('sidebar-foreground'),
+  				primary: token('sidebar-primary'),
+  				'primary-foreground': token('sidebar-primary-foreground'),
+  				accent: token('sidebar-accent'),
+  				'accent-foreground': token('sidebar-accent-foreground'),
+  				border: token('sidebar-border'),
+  				ring: token('sidebar-ring')
   			}
   		},
   		fontFamily: {
