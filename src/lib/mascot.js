@@ -7,6 +7,7 @@
 
 const SKIN = "#ffd7b8";
 const SKIN_LINE = "#e79a76";
+const HAND_EDGE = "#b96f52";
 const SKIN_LIGHT = "#fff0e2";
 const HOODIE = "#8b5cf6";
 const HOODIE_DEEP = "#6d3fd6";
@@ -18,9 +19,14 @@ const CHEEK = "rgba(255, 138, 138, 0.45)";
 const DESIGN_W = 360;
 const DESIGN_H = 420;
 
-const HAND_SCALE = 66;
-const RIGHT_HAND = { x: 88, y: 352 };
-const LEFT_HAND = { x: 272, y: 352 };
+// Hands are the sign: they get the room. Bigger hands and amplified travel are
+// what make a gesture readable at the size this panel is shown.
+const HAND_SCALE = 80;
+const RIGHT_HAND = { x: 82, y: 344 };
+const LEFT_HAND = { x: 278, y: 344 };
+const MOTION_X = 2.6;
+const MOTION_Y = 2.1;
+const MOTION_SCALE = 1.8;
 
 const FINGERS = [
   [1, 2, 3, 4],
@@ -52,8 +58,8 @@ function strokeChain(context, points, indices, widths) {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
-    context.strokeStyle = SKIN_LINE;
-    context.lineWidth = width + 5;
+    context.strokeStyle = HAND_EDGE;
+    context.lineWidth = width + 6;
     context.stroke();
 
     context.beginPath();
@@ -92,8 +98,8 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.closePath();
   context.fillStyle = SKIN;
   context.fill();
-  context.strokeStyle = SKIN_LINE;
-  context.lineWidth = 3.5;
+  context.strokeStyle = HAND_EDGE;
+  context.lineWidth = 4;
   context.stroke();
 
   // Palm highlight: the light falls on the upper half of the hand.
@@ -365,7 +371,7 @@ function drawChip(context, text) {
   const width = context.measureText(text).width + 36;
 
   context.beginPath();
-  roundRect(context, 180 - width / 2, 226, width, 34, 17);
+  roundRect(context, 180 - width / 2, 12, width, 34, 17);
   context.fillStyle = "rgba(28, 17, 40, 0.94)";
   context.fill();
   context.strokeStyle = "rgba(255, 176, 74, 0.65)";
@@ -375,7 +381,7 @@ function drawChip(context, text) {
   context.fillStyle = "#fff6ea";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(text, 180, 244);
+  context.fillText(text, 180, 30);
   context.textAlign = "start";
 }
 
@@ -387,9 +393,10 @@ export default function drawNour(context, width, height, state) {
   const blink = Math.sin(time / 1550) > 0.985;
   const mouthOpen = speaking && Math.sin(time / 190) > 0.1;
 
-  const dx = motion.rx || 0;
-  const dy = motion.ry || 0;
-  const handScale = HAND_SCALE * (motion.scale || 1);
+  // Path values are authored small; amplified so a gesture reads at panel size.
+  const dx = (motion.rx || 0) * MOTION_X;
+  const dy = (motion.ry || 0) * MOTION_Y;
+  const handScale = HAND_SCALE * (1 + ((motion.scale || 1) - 1) * MOTION_SCALE);
 
   context.clearRect(0, 0, width, height);
   context.save();

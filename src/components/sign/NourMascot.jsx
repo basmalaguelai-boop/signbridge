@@ -1,17 +1,24 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import drawNour from "@/lib/mascot";
-import { framesForWord } from "@/lib/signPoses";
+import { blendFrames, framesForWord } from "@/lib/signPoses";
 import { cn } from "@/lib/utils";
+
+// How long one pose of a gesture lasts, before the signing-speed slider.
+const FRAME_MS = 360;
 
 export default function NourMascot({ word = "", speed = 1, onFinished, className = "" }) {
   const canvasRef = useRef(null);
-  const [frameIndex, setFrameIndex] = useState(0);
   const plan = useMemo(() => framesForWord(word), [word]);
 
   const planRef = useRef(plan);
   const wordRef = useRef(word);
-  const frameRef = useRef(0);
+  const speedRef = useRef(speed);
   const onFinishedRef = useRef(onFinished);
+
+  // Position inside the gesture, in frames: 2.5 means halfway from pose 2 to 3.
+  const phaseRef = useRef(0);
+  const finishedRef = useRef(false);
+  const lastRef = useRef(0);
 
   useEffect(() => {
     planRef.current = plan;
@@ -20,13 +27,20 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
     wordRef.current = word;
   }, [word]);
   useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
+  useEffect(() => {
     onFinishedRef.current = onFinished;
   }, [onFinished]);
-  useEffect(() => {
-    frameRef.current = frameIndex;
-  }, [frameIndex]);
 
-  // One permanent draw loop: idle bob, blink and the current sign frame.
+  // A new word starts its gesture from the first pose.
+  useEffect(() => {
+    phaseRef.current = 0;
+    finishedRef.current = false;
+  }, [word]);
+
+  // One permanent draw loop: the gesture advances with real time and every pose
+  // is blended into the next, so the hands travel instead of snapping.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -37,6 +51,9 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
       animationFrame = requestAnimationFrame(draw);
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+
+      const delta = lastRef.current ? Math.min(80, time - lastRef.current) : 16;
+      lastRef.current = time;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.round(rect.width * dpr);
@@ -51,7 +68,21 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const frames = planRef.current.frames;
-      const frame = frames[Math.min(frameRef.current, frames.length - 1)] || {};
+      const last = frames.length - 1;
+
+      if (wordRef.current && last > 0) {
+        const hold = FRAME_MS / Math.max(0.25, speedRef.current);
+        phaseRef.current = Math.min(last, phaseRef.current + delta / hold);
+        if (phaseRef.current >= last && !finishedRef.current) {
+          finishedRef.current = true;
+          onFinishedRef.current?.();
+        }
+      } else {
+        phaseRef.current = 0;
+      }
+
+      const index = Math.min(last, Math.floor(phaseRef.current));
+      const frame = blendFrames(frames[index], frames[Math.min(last, index + 1)], phaseRef.current - index);
 
       drawNour(context, rect.width, rect.height, {
         right: frame.right,
@@ -67,28 +98,6 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
     animationFrame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(animationFrame);
   }, []);
-
-  // Step through the frames of the current word at the chosen speed.
-  useEffect(() => {
-    setFrameIndex(0);
-    frameRef.current = 0;
-    if (!word || plan.frames.length < 2) return undefined;
-
-    let index = 0;
-    const hold = 360 / Math.max(0.25, speed);
-    const timer = setInterval(() => {
-      index += 1;
-      if (index >= plan.frames.length) {
-        clearInterval(timer);
-        setFrameIndex(plan.frames.length - 1);
-        onFinishedRef.current?.();
-        return;
-      }
-      setFrameIndex(index);
-    }, hold);
-
-    return () => clearInterval(timer);
-  }, [word, speed, plan]);
 
   return (
     <canvas

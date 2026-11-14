@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, PhoneOff, Plus } from "lucide-react";
+import { Camera, PhoneOff, Plus, Repeat } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VideoTile from "@/components/call/VideoTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import RoomShare from "@/components/call/RoomShare";
+import RoleChoice from "@/components/call/RoleChoice";
+import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
 import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
@@ -35,10 +37,32 @@ export default function CallExperience({ initialCode = "" }) {
   const [autoJoined, setAutoJoined] = useState(false);
   const [incomingSpeech, setIncomingSpeech] = useState(null);
   const [draft, setDraft] = useState("");
+  const [role, setRole] = useState(null);
 
   const myCaptionIds = useRef(new Set());
   const lastIncomingId = useRef(null);
   const primed = useRef(false);
+
+  // The starting question: which side of the call this person is on. Kept so it
+  // is only asked once per device.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("signbridge.role");
+      if (saved === "hearing" || saved === "deaf") setRole(saved);
+    } catch {
+      /* the question is simply asked again */
+    }
+  }, []);
+
+  const chooseRole = (next) => {
+    setRole(next);
+    try {
+      if (next) window.localStorage.setItem("signbridge.role", next);
+      else window.localStorage.removeItem("signbridge.role");
+    } catch {
+      /* the choice still holds for this call */
+    }
+  };
 
   useEffect(() => {
     if (selfVideoRef.current && localStream) selfVideoRef.current.srcObject = localStream;
@@ -58,6 +82,11 @@ export default function CallExperience({ initialCode = "" }) {
   useEffect(() => {
     if (!localStream && reading) setReading(false);
   }, [localStream, reading]);
+
+  // Reading hands is the signing side's job; leaving that side stops the camera model.
+  useEffect(() => {
+    if (role !== "deaf" && reading) setReading(false);
+  }, [role, reading]);
 
   const pushCaption = useCallback(
     async (text, source) => {
@@ -163,6 +192,8 @@ export default function CallExperience({ initialCode = "" }) {
   return (
     <div className="grid gap-3 lg:grid-cols-[1.7fr_1fr] lg:gap-4">
       <div className="space-y-3">
+        {!role && <RoleChoice onChoose={chooseRole} />}
+
         <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3">
           <button
             type="button"
@@ -196,6 +227,16 @@ export default function CallExperience({ initialCode = "" }) {
             <span className={`h-1.5 w-1.5 rounded-full ${status === "connected" ? "bg-sign" : status === "error" ? "bg-destructive" : "bg-muted-foreground"}`} />
             {STATUS_TEXT[status] || status}
           </span>
+          {role && (
+            <button
+              type="button"
+              onClick={() => chooseRole(null)}
+              className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-white"
+            >
+              <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+              {role === "hearing" ? "I speak" : "I sign"} · change
+            </button>
+          )}
         </div>
 
         {error && (
@@ -229,7 +270,9 @@ export default function CallExperience({ initialCode = "" }) {
           emptyText="Captions appear here: your signs on one side, their speech on the other."
         />
 
-        <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
+        {role === "deaf" && (
+          <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
+        )}
       </div>
 
       <div className="space-y-3">
@@ -258,18 +301,28 @@ export default function CallExperience({ initialCode = "" }) {
           </section>
         )}
 
-        <SignReaderPanel
-          active={reading}
-          onToggle={() => setReading((current) => !current)}
-          hasCamera={Boolean(localStream)}
-          status={readStatus}
-          readout={readout}
-          error={readError}
-          mode={mode}
-          onModeChange={setMode}
-        />
+        {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 
-        <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />
+        {role === "deaf" && (
+          <SignReaderPanel
+            active={reading}
+            onToggle={() => setReading((current) => !current)}
+            hasCamera={Boolean(localStream)}
+            status={readStatus}
+            readout={readout}
+            error={readError}
+            mode={mode}
+            onModeChange={setMode}
+          />
+        )}
+
+        {role === "deaf" && <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />}
+
+        {role === null && (
+          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm leading-relaxed text-muted-foreground">
+            Choose a side above, and the panels for it appear here.
+          </p>
+        )}
       </div>
     </div>
   );

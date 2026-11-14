@@ -180,6 +180,10 @@ const PATHS = {
   ...Object.fromEntries(EXTRA_WORDS.map((sign) => [sign.label, MOTIONS[sign.path] || STILL])),
 };
 
+// Wrist rotation is a big part of how a handshape reads; the authored angles are
+// small, so every frame's tilt is amplified the same way the travel is.
+const TILT_GAIN = 1.8;
+
 const DIGITS = { 0: "ZERO", 1: "ONE", 2: "TWO", 3: "THREE", 4: "FOUR", 5: "FIVE", 6: "SIX", 7: "SEVEN", 8: "EIGHT", 9: "NINE" };
 
 export function framesForWord(word) {
@@ -193,8 +197,8 @@ export function framesForWord(word) {
   if (sign) {
     const path = PATHS[clean] || STILL;
     const frames = path.map(([rx = 0, ry = 0, tilt = 0, scale = 1]) => ({
-      right: makeHand({ ...sign.right, tilt: (sign.right.tilt || 0) + tilt }),
-      left: sign.left ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - tilt }) : null,
+      right: makeHand({ ...sign.right, tilt: (sign.right.tilt || 0) + tilt * TILT_GAIN }),
+      left: sign.left ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - tilt * TILT_GAIN }) : null,
       letter: null,
       motion: { rx, ry, scale },
     }));
@@ -210,7 +214,7 @@ export function framesForWord(word) {
       const path = PATHS[numberSign.label] || STILL;
       for (const [rx = 0, ry = 0, tilt = 0, scale = 1] of path.slice(0, 3)) {
         frames.push({
-          right: makeHand({ ...numberSign.right, tilt: (numberSign.right.tilt || 0) + tilt }),
+          right: makeHand({ ...numberSign.right, tilt: (numberSign.right.tilt || 0) + tilt * TILT_GAIN }),
           left: null,
           letter,
           motion: { rx, ry, scale },
@@ -222,14 +226,46 @@ export function framesForWord(word) {
     const pose = letterPose(letter);
     for (let repeat = 0; repeat < 2; repeat += 1) {
       frames.push({
-        right: makeHand(pose),
+        // Each letter arrives slightly smaller and to the side, so the change of
+        // shape between two letters is visible even when the shapes look alike.
+        right: makeHand({ ...pose, tilt: (pose.tilt || 0) + (repeat === 0 ? -7 : 7) }),
         left: null,
         letter,
-        motion: { rx: 0, ry: repeat === 0 ? -4 : 0, scale: 1 },
+        motion: repeat === 0 ? { rx: -6, ry: -9, scale: 0.94 } : { rx: 6, ry: 2, scale: 1.04 },
       });
     }
   }
   if (frames.length === 0) frames.push({ right: makeHand(REST), left: null, letter: null });
 
   return { frames, fingerspelled: true, known: false };
+}
+
+const mix = (a, b, t) => a + (b - a) * t;
+
+function mixHand(from, to, t) {
+  if (!from || !to) return t < 0.5 ? from || to : to || from;
+  return from.map(([x, y], index) => [mix(x, to[index][0], t), mix(y, to[index][1], t)]);
+}
+
+/**
+ * Halfway between two frames. Frames are poses, not stills: blending them turns
+ * a path of five poses into one continuous movement, which is what a sign is.
+ */
+export function blendFrames(from, to, t) {
+  if (!from) return to || { right: null, left: null, letter: null, motion: {} };
+  if (!to || t <= 0) return from;
+
+  const fromMotion = from.motion || {};
+  const toMotion = to.motion || {};
+
+  return {
+    right: mixHand(from.right, to.right, t),
+    left: Boolean(from.left) === Boolean(to.left) ? mixHand(from.left, to.left, t) : t < 0.5 ? from.left : to.left,
+    letter: t < 0.5 ? from.letter : to.letter,
+    motion: {
+      rx: mix(fromMotion.rx || 0, toMotion.rx || 0, t),
+      ry: mix(fromMotion.ry || 0, toMotion.ry || 0, t),
+      scale: mix(fromMotion.scale || 1, toMotion.scale || 1, t),
+    },
+  };
 }
