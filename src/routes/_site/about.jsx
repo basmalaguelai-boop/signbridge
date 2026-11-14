@@ -33,6 +33,10 @@ const STEPS = [
     title: "3 · The other direction is drawn, not filmed",
     body: "Speech becomes text with the browser's Web Speech API. Every word is then signed by Nour: her two hands are placed finger by finger from 21 landmark points per hand, one recorded frame at a time, at a speed the deaf user chooses. Words outside the vocabulary are fingerspelled letter by letter and labelled “(fingerspelled)”.",
   },
+  {
+    title: "4 · One sign, one sentence",
+    body: "Thirteen words cannot carry a conversation, so the signing side is not limited to them. A read sign opens the sentences that sign usually starts (HELLO offers “Hello, how are you?”), signs collect in a sentence until the user sends it, and a phrase board sends whole lines in one tap. The camera still reads only those 13 signs: the rest is scripting we show openly, never sold as recognition.",
+  },
 ];
 
 function AboutPage() {

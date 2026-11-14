@@ -5,6 +5,7 @@ import VideoTile from "@/components/call/VideoTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import RoomShare from "@/components/call/RoomShare";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
+import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
@@ -32,6 +33,7 @@ export default function CallExperience({ initialCode = "" }) {
   const [joinCode, setJoinCode] = useState(initialCode);
   const [autoJoined, setAutoJoined] = useState(false);
   const [incomingSpeech, setIncomingSpeech] = useState(null);
+  const [draft, setDraft] = useState("");
 
   const myCaptionIds = useRef(new Set());
   const lastIncomingId = useRef(null);
@@ -140,7 +142,13 @@ export default function CallExperience({ initialCode = "" }) {
     videoRef: selfVideoRef,
     overlayRef: selfOverlayRef,
     active: reading,
-    onWord: (word) => pushCaption(word, "sign"),
+    // A read sign joins the sentence being built instead of firing a line of its own.
+    onWord: (word) =>
+      setDraft((previous) => {
+        const tokens = previous.trim().split(/\s+/).filter(Boolean);
+        if (tokens.length >= 12) return previous;
+        return previous ? `${previous} ${word}` : word;
+      }),
   });
 
   const submitJoin = (event) => {
@@ -216,6 +224,8 @@ export default function CallExperience({ initialCode = "" }) {
           lines={captions}
           emptyText="Captions appear here: your signs on one side, their speech on the other."
         />
+
+        <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
       </div>
 
       <div className="space-y-3">

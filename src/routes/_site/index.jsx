@@ -20,7 +20,7 @@ const LIMITS = [
   {
     icon: Hand,
     title: "13 signs, not a language",
-    body: "A deaf student can sign HELLO, HELP or MORE here. A conversation needs hundreds of signs, grammar, space and facial expression.",
+    body: "A deaf student can sign HELLO, HELP or MORE here. One sign opens the sentences it usually starts, and the phrase board sends whole lines, because a conversation cannot be held in 13 words. The camera still reads 13 signs only.",
   },
   {
     icon: MessageSquare,

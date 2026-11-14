@@ -9,7 +9,7 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
         : readout.rejected
           ? "The nearest sign the model knows is too far away, so we refuse to guess."
           : readout.label
-            ? "Held for 8 of the last 12 frames, so it was written to the caption strip."
+            ? "Held for 8 of the last 12 frames, so it joined the sentence you are building."
             : "Hold one hand up, palm or back towards the camera.";
 
   return (
