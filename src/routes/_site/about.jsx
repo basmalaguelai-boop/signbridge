@@ -27,7 +27,7 @@ const STEPS = [
   },
   {
     title: "2 · A classifier reads the numbers",
-    body: "p = softmax((x − mean) / std @ W + b), computed in plain JavaScript from a model.json file — no Python and no backend. A word is written only when 8 of the last 12 frames agree. Separately we measure how far the input sits from the nearest sign the model actually learned; past that distance we print “sign?” instead of a guess.",
+    body: "p = softmax((x − mean) / std @ W + b), computed in plain JavaScript from a model.json file — no Python and no backend. A word is written only when 8 of the last 12 frames agree. Separately we measure how far the input sits from the nearest sign the model actually learned; past that distance we print “sign?” instead of a guess. The vocabulary is not fixed: the vocabulary page averages recorded takes into a prototype per word, in the browser, so a newly recorded sign is recognised on that device straight away.",
   },
   {
     title: "3 · The other direction is drawn, not filmed",

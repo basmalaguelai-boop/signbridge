@@ -15,7 +15,7 @@ export default function VideoTile({
   return (
     <div
       className={cn(
-        "relative aspect-video w-full overflow-hidden rounded-2xl border border-border bg-[#080b10]",
+        "relative aspect-video w-full overflow-hidden rounded-3xl border border-border bg-[#100b18]",
         className,
       )}
     >

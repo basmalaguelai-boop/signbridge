@@ -95,8 +95,8 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
         </button>
       </div>
 
-      <div className="mt-4 overflow-hidden rounded-xl border border-border bg-[#0f1620]">
-        <div className="h-[268px]">
+      <div className="mascot-stage mt-4 overflow-hidden rounded-2xl border border-border/80">
+        <div className="h-[280px]">
           <NourMascot word={current} speed={speed} onFinished={() => setCurrent("")} />
         </div>
       </div>

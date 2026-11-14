@@ -141,6 +141,27 @@ export function isKnownSign(word) {
  * Known signs replay their hand shape with a small movement; anything else is
  * fingerspelled one letter at a time and reported as such.
  */
+// How each sign moves, in mascot pixels: [rx, ry, tilt, scale]. Positive rx
+// brings both hands towards the centre, negative takes them apart. Movement is
+// half of a sign, so these paths belong to the vocabulary, not to decoration.
+const PATHS = {
+  HELLO: [[-2, 0, -4, 1], [-16, -4, 14, 1], [-2, -2, -6, 1], [-16, -4, 14, 1], [-2, 0, -4, 1]],
+  YES: [[0, -6, 0, 1], [0, 12, 0, 1], [0, -4, 0, 1], [0, 12, 0, 1], [0, -4, 0, 1]],
+  NO: [[0, 0, 0, 1], [6, -6, -4, 1], [-2, 2, 4, 1], [6, -6, -4, 1], [0, 0, 0, 1]],
+  PLEASE: [[0, 0, 0, 1], [6, -8, 0, 1], [0, -12, 0, 1], [-6, -8, 0, 1], [0, 0, 0, 1]],
+  THANKS: [[12, -26, 0, 1], [6, -12, 0, 1], [0, 0, 0, 1], [-8, 10, 0, 1], [-12, 16, 0, 1]],
+  SORRY: [[4, -6, 0, 1], [0, -10, 0, 1], [-4, -6, 0, 1], [0, -2, 0, 1], [0, 0, 0, 1]],
+  HELP: [[0, -8, 0, 1], [0, 4, 0, 1], [0, -2, 0, 1], [0, 4, 0, 1], [0, 0, 0, 1]],
+  MORE: [[-8, 0, 0, 1], [0, 0, 0, 1], [6, 2, 0, 1], [10, 2, 0, 1], [12, 0, 0, 1]],
+  STOP: [[0, 0, 0, 1], [0, -2, 0, 1.06], [0, -4, 0, 1.12], [0, -2, 0, 1.06], [0, 0, 0, 1]],
+  OK: [[0, 0, 0, 1], [0, -6, 0, 1.03], [0, 0, 0, 1], [0, -4, 0, 1.02], [0, 0, 0, 1]],
+  ME: [[-6, 0, 0, 1], [-2, -6, 0, 1], [2, -10, 0, 1], [4, -12, 0, 1], [4, -12, 0, 1]],
+  YOU: [[0, 0, 0, 1], [0, -2, 0, 1.05], [0, -3, 0, 1.1], [0, -3, 0, 1.1], [0, -2, 0, 1.06]],
+  NAME: [[-6, 0, 0, 1], [2, 0, 0, 1], [6, -2, 0, 1], [2, 0, 0, 1], [-6, 0, 0, 1]],
+};
+
+const STILL = [[0, 0, 0, 1], [0, -2, 0, 1], [0, 0, 0, 1]];
+
 export function framesForWord(word) {
   const clean = (word || "").trim().toUpperCase();
 
@@ -150,14 +171,13 @@ export function framesForWord(word) {
 
   const sign = SIGNS.find((item) => item.label === clean);
   if (sign) {
-    const frames = [0, 1, 2, 3, 4].map((i) => {
-      const wobble = (i / 4) * 2 - 1;
-      return {
-        right: makeHand({ ...sign.right, tilt: (sign.right.tilt || 0) + wobble * 9 }),
-        left: sign.left ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - wobble * 9 }) : null,
-        letter: null,
-      };
-    });
+    const path = PATHS[clean] || STILL;
+    const frames = path.map(([rx = 0, ry = 0, tilt = 0, scale = 1]) => ({
+      right: makeHand({ ...sign.right, tilt: (sign.right.tilt || 0) + tilt }),
+      left: sign.left ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - tilt }) : null,
+      letter: null,
+      motion: { rx, ry, scale },
+    }));
     return { frames, fingerspelled: false, known: true };
   }
 
@@ -166,7 +186,12 @@ export function framesForWord(word) {
   for (const letter of letters) {
     const pose = letterPose(letter);
     for (let repeat = 0; repeat < 2; repeat += 1) {
-      frames.push({ right: makeHand(pose), left: null, letter });
+      frames.push({
+        right: makeHand(pose),
+        left: null,
+        letter,
+        motion: { rx: 0, ry: repeat === 0 ? -4 : 0, scale: 1 },
+      });
     }
   }
   if (frames.length === 0) frames.push({ right: makeHand(REST), left: null, letter: null });

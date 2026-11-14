@@ -57,6 +57,7 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
         right: frame.right,
         left: frame.left,
         letter: frame.letter,
+        motion: frame.motion,
         word: wordRef.current,
         speaking: Boolean(wordRef.current),
         time,

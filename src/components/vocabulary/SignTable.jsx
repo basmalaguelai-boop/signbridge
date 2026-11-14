@@ -1,4 +1,4 @@
-export default function SignTable({ labels = [], takesByLabel = {}, accuracyByLabel = {} }) {
+export default function SignTable({ labels = [], takesByLabel = {}, accuracyByLabel = {}, learnedLabels = [] }) {
   if (labels.length === 0) {
     return <p className="text-sm text-muted-foreground">Loading the model…</p>;
   }
@@ -21,7 +21,11 @@ export default function SignTable({ labels = [], takesByLabel = {}, accuracyByLa
               <span className="font-mono text-sm tracking-[0.1em] text-white">{label}</span>
 
               <span className="text-xs sm:text-sm">
-                {accuracy == null ? (
+                {learnedLabels.includes(label) ? (
+                  <span className="rounded-full border border-sign/40 bg-sign/10 px-2 py-0.5 text-[11px] font-semibold text-sign">
+                    Learned here
+                  </span>
+                ) : accuracy == null ? (
                   <span className="text-muted-foreground">Not measured</span>
                 ) : (
                   <span className="font-mono text-white">{Math.round(accuracy * 100)}%</span>

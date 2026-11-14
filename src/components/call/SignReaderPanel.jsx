@@ -36,6 +36,11 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
       <div className="mt-4 rounded-xl border border-border bg-black/25 px-4 py-4">
         <p className="eyebrow">Now seeing</p>
         <p className="mt-1 font-heading text-3xl font-semibold tracking-tight text-white">{word}</p>
+        {readout.origin === "learned" && (
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sign">
+            learned on this device
+          </p>
+        )}
 
         <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border/70 pt-3 text-xs">
           <div>

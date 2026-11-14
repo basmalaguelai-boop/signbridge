@@ -4,8 +4,10 @@ import { LogIn } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { loadModel } from "@/lib/classifier";
+import { readLearned } from "@/lib/learnedModel";
 import SignTable from "@/components/vocabulary/SignTable";
 import AddSignRecorder from "@/components/vocabulary/AddSignRecorder";
+import TrainPanel from "@/components/vocabulary/TrainPanel";
 
 export const Route = createFileRoute("/_site/vocabulary")({
   ssr: false,
@@ -24,7 +26,12 @@ function VocabularyPage() {
   const [model, setModel] = useState(null);
   const [modelError, setModelError] = useState("");
   const [takesByLabel, setTakesByLabel] = useState({});
+  const [learned, setLearned] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    setLearned(readLearned());
+  }, [refreshKey]);
 
   useEffect(() => {
     let alive = true;
@@ -59,7 +66,9 @@ function VocabularyPage() {
     };
   }, [refreshKey]);
 
-  const labels = model?.labels || [];
+  const modelLabels = model?.labels || [];
+  const learnedLabels = (learned?.words || []).map((word) => word.label);
+  const labels = [...modelLabels, ...learnedLabels.filter((label) => !modelLabels.includes(label))];
   const accuracyByLabel = {};
   (model?.accuracy || []).forEach((entry) => {
     if (entry?.accuracy != null) accuracyByLabel[entry.label] = entry.accuracy;
@@ -75,16 +84,17 @@ function VocabularyPage() {
           {labels.length || 13} signs, and how sure we are about each one.
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          Every sign the classifier knows, with the accuracy measured in the notebook. Adding a sign records your hand
-          landmarks; it starts working only after the model is retrained.
+          Every sign the classifier knows, with the accuracy measured in the notebook. Record a word a few times, press
+          Train, and it starts being recognised on this device — the vocabulary is not capped at the 13 starter signs.
         </p>
       </header>
 
       <div className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-100/90">
         The model shipped with this build is a starter: its weights come from hand-authored hand shapes, not from
-        recordings. So there is no held-out accuracy to show yet, and every row reads “not measured”. Replacing
+        recordings. So there is no held-out accuracy to show yet, and the starter rows read “not measured”. Two ways to
+        fix that: replace
         <span className="font-mono text-xs text-white"> model.json </span>
-        with the notebook export fills this table in.
+        with the notebook export, or record words below and train them on this device.
       </div>
 
       {modelError && (
@@ -94,7 +104,16 @@ function VocabularyPage() {
       )}
 
       <div className="mt-6">
-        <SignTable labels={labels} takesByLabel={takesByLabel} accuracyByLabel={accuracyByLabel} />
+        <SignTable
+          labels={labels}
+          takesByLabel={takesByLabel}
+          accuracyByLabel={accuracyByLabel}
+          learnedLabels={learnedLabels}
+        />
+      </div>
+
+      <div className="mt-6">
+        <TrainPanel model={model} learned={learned} onTrained={() => setRefreshKey((key) => key + 1)} />
       </div>
 
       {untrained.length > 0 && (

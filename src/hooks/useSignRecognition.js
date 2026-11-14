@@ -90,6 +90,7 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
             confidence: outcome.confidence,
             distance: outcome.distance,
             rejected: outcome.rejected,
+            origin: outcome.origin,
             hands: (right ? 1 : 0) + (left ? 1 : 0),
           });
         }

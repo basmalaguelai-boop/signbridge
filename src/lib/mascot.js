@@ -3,16 +3,24 @@
 // She is a friendly character, not a realistic human and not a human signer.
 // Her hands are placed finger by finger from 21 landmark points per hand — they
 // are never drawn by hand — so the same code that reads signs also performs them.
+// Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
-const PEACH = "#ffc59e";
-const OUTLINE = "#e28f6e";
-const SHIRT = "#e8842f";
-const SHIRT_DARK = "#c96a20";
-const INK = "#20242c";
-const CHEEK = "rgba(226, 122, 122, 0.42)";
+const SKIN = "#ffd7b8";
+const SKIN_LINE = "#e79a76";
+const SKIN_LIGHT = "#fff0e2";
+const HOODIE = "#8b5cf6";
+const HOODIE_DEEP = "#6d3fd6";
+const TRIM = "#ffb04a";
+const HAIR = "#3b2a4d";
+const INK = "#241a30";
+const CHEEK = "rgba(255, 138, 138, 0.45)";
 
 const DESIGN_W = 360;
-const DESIGN_H = 430;
+const DESIGN_H = 420;
+
+const HAND_SCALE = 66;
+const RIGHT_HAND = { x: 88, y: 352 };
+const LEFT_HAND = { x: 272, y: 352 };
 
 const FINGERS = [
   [1, 2, 3, 4],
@@ -21,6 +29,9 @@ const FINGERS = [
   [13, 14, 15, 16],
   [17, 18, 19, 20],
 ];
+
+// Widths along one finger: knuckle, middle joint, tip.
+const WIDTHS = { 1: [16, 14, 12], 5: [15, 13, 11], 9: [15, 13, 11], 13: [14, 12, 10], 17: [13, 11, 9] };
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -32,36 +43,44 @@ function roundRect(context, x, y, width, height, radius) {
   context.closePath();
 }
 
+function strokeChain(context, points, indices, widths) {
+  for (let step = 0; step < indices.length - 1; step += 1) {
+    const [x1, y1] = points[indices[step]];
+    const [x2, y2] = points[indices[step + 1]];
+    const width = widths[step] || widths[widths.length - 1];
+
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.strokeStyle = SKIN_LINE;
+    context.lineWidth = width + 5;
+    context.stroke();
+
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.lineTo(x2, y2);
+    context.strokeStyle = SKIN;
+    context.lineWidth = width;
+    context.stroke();
+  }
+}
+
 function drawHand(context, landmarks, { x, y, scale, flip }) {
   if (!landmarks) return;
   const points = landmarks.map(([px, py]) => [x + (flip ? -px : px) * scale, y + py * scale]);
 
+  context.save();
+  context.lineCap = "round";
+  context.lineJoin = "round";
+
+  // A soft shadow makes the hand read as in front of the body.
+  context.shadowColor = "rgba(20, 8, 40, 0.35)";
+  context.shadowBlur = 12;
+  context.shadowOffsetY = 5;
+
   // Fingers first, palm on top, so the knuckles stay clean.
   for (const finger of FINGERS) {
-    const width = finger[0] === 1 ? 15 : 13;
-
-    context.lineCap = "round";
-    context.lineJoin = "round";
-
-    context.beginPath();
-    finger.forEach((index, order) => {
-      const [px, py] = points[index];
-      if (order === 0) context.moveTo(px, py);
-      else context.lineTo(px, py);
-    });
-    context.strokeStyle = OUTLINE;
-    context.lineWidth = width + 4.5;
-    context.stroke();
-
-    context.beginPath();
-    finger.forEach((index, order) => {
-      const [px, py] = points[index];
-      if (order === 0) context.moveTo(px, py);
-      else context.lineTo(px, py);
-    });
-    context.strokeStyle = PEACH;
-    context.lineWidth = width;
-    context.stroke();
+    strokeChain(context, points, finger, WIDTHS[finger[0]]);
   }
 
   const palm = [0, 5, 9, 13, 17].map((index) => points[index]);
@@ -71,135 +90,233 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
     else context.lineTo(px, py);
   });
   context.closePath();
-  context.fillStyle = PEACH;
+  context.fillStyle = SKIN;
   context.fill();
-  context.strokeStyle = OUTLINE;
-  context.lineWidth = 3;
+  context.strokeStyle = SKIN_LINE;
+  context.lineWidth = 3.5;
   context.stroke();
+
+  // Palm highlight: the light falls on the upper half of the hand.
+  context.beginPath();
+  const [ax, ay] = points[0];
+  const [bx, by] = points[9];
+  context.ellipse((ax + bx) / 2, (ay + by) / 2 - 4, scale * 0.16, scale * 0.12, 0, 0, Math.PI * 2);
+  context.fillStyle = "rgba(255, 240, 226, 0.35)";
+  context.fill();
+
+  context.restore();
+
+  // Landmark dots and nails: they show exactly where each joint sits.
+  for (const finger of FINGERS) {
+    const tip = points[finger[3]];
+    context.beginPath();
+    context.ellipse(tip[0], tip[1], 3.4, 4.2, 0, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.75)";
+    context.fill();
+  }
+  for (const index of [0, 5, 9, 13, 17]) {
+    const [px, py] = points[index];
+    context.beginPath();
+    context.arc(px, py, 1.7, 0, Math.PI * 2);
+    context.fillStyle = "rgba(231, 154, 118, 0.65)";
+    context.fill();
+  }
+}
+
+function drawGlow(context) {
+  const glow = context.createRadialGradient(180, 210, 20, 180, 210, 190);
+  glow.addColorStop(0, "rgba(255, 176, 74, 0.22)");
+  glow.addColorStop(0.55, "rgba(139, 92, 246, 0.16)");
+  glow.addColorStop(1, "rgba(139, 92, 246, 0)");
+  context.beginPath();
+  context.arc(180, 210, 190, 0, Math.PI * 2);
+  context.fillStyle = glow;
+  context.fill();
 }
 
 function drawBody(context) {
   // soft shadow on the floor
   context.beginPath();
-  context.ellipse(180, 392, 84, 12, 0, 0, Math.PI * 2);
-  context.fillStyle = "rgba(0, 0, 0, 0.28)";
+  context.ellipse(180, 386, 80, 12, 0, 0, Math.PI * 2);
+  context.fillStyle = "rgba(20, 6, 36, 0.35)";
   context.fill();
 
   // feet
-  context.fillStyle = "#2b3240";
-  roundRect(context, 140, 356, 34, 22, 11);
+  context.fillStyle = "#43315c";
+  roundRect(context, 142, 352, 34, 22, 11);
   context.fill();
-  roundRect(context, 186, 356, 34, 22, 11);
-  context.fill();
-
-  // shirt
-  roundRect(context, 104, 204, 152, 172, 48);
-  context.fillStyle = SHIRT;
+  roundRect(context, 184, 352, 34, 22, 11);
   context.fill();
 
-  // collar
-  context.beginPath();
-  context.ellipse(180, 210, 27, 12, 0, 0, Math.PI * 2);
-  context.fillStyle = SHIRT_DARK;
-  context.fill();
-
-  // sleeves reaching towards the hands
+  // arms, drawn before the hoodie so the sleeves sit under the shoulders
   context.lineCap = "round";
-  [[120, 236, 74, 316], [240, 236, 286, 316]].forEach(([x1, y1, x2, y2]) => {
+  [
+    [126, 240, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
+    [234, 240, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
+  ].forEach(([x1, y1, x2, y2]) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
-    context.strokeStyle = SHIRT;
-    context.lineWidth = 22;
+    context.strokeStyle = HOODIE_DEEP;
+    context.lineWidth = 26;
     context.stroke();
+  });
 
+  // hoodie
+  roundRect(context, 104, 212, 152, 164, 52);
+  context.fillStyle = HOODIE;
+  context.fill();
+
+  // hood collar
+  context.beginPath();
+  context.ellipse(180, 214, 36, 15, 0, 0, Math.PI * 2);
+  context.fillStyle = HOODIE_DEEP;
+  context.fill();
+
+  // pocket
+  context.beginPath();
+  context.moveTo(148, 330);
+  context.quadraticCurveTo(180, 350, 212, 330);
+  context.strokeStyle = "rgba(255, 176, 74, 0.75)";
+  context.lineWidth = 4;
+  context.lineCap = "round";
+  context.stroke();
+
+  // little star pin
+  context.save();
+  context.translate(212, 250);
+  context.fillStyle = TRIM;
+  context.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const radius = i % 2 === 0 ? 8 : 3.6;
+    const angle = (Math.PI / 5) * i - Math.PI / 2;
+    const px = Math.cos(angle) * radius;
+    const py = Math.sin(angle) * radius;
+    if (i === 0) context.moveTo(px, py);
+    else context.lineTo(px, py);
+  }
+  context.closePath();
+  context.fill();
+  context.restore();
+
+  // cuffs
+  [[RIGHT_HAND.x + 6, RIGHT_HAND.y - 26], [LEFT_HAND.x - 6, LEFT_HAND.y - 26]].forEach(([cx, cy]) => {
     context.beginPath();
-    context.moveTo(x2, y2);
-    context.lineTo(x2 + (x2 < 180 ? -6 : 6), y2 + 30);
-    context.strokeStyle = PEACH;
-    context.lineWidth = 15;
-    context.stroke();
+    context.ellipse(cx, cy, 15, 8, 0, 0, Math.PI * 2);
+    context.fillStyle = TRIM;
+    context.fill();
   });
 }
 
 function drawHead(context, { blink, mouthOpen }) {
-  const eyeY = 148;
+  const eyeY = 150;
 
   // neck
-  context.fillStyle = PEACH;
-  roundRect(context, 162, 196, 36, 26, 12);
+  context.fillStyle = SKIN;
+  roundRect(context, 162, 196, 36, 26, 13);
   context.fill();
 
+  // head
   context.save();
-  context.shadowColor = "rgba(0, 0, 0, 0.35)";
-  context.shadowBlur = 20;
+  context.shadowColor = "rgba(20, 6, 36, 0.35)";
+  context.shadowBlur = 18;
   context.shadowOffsetY = 8;
-  roundRect(context, 118, 88, 124, 126, 38);
-  context.fillStyle = PEACH;
+  roundRect(context, 112, 78, 136, 132, 50);
+  context.fillStyle = SKIN;
   context.fill();
   context.restore();
 
-  roundRect(context, 118, 88, 124, 126, 38);
-  context.strokeStyle = OUTLINE;
+  roundRect(context, 112, 78, 136, 132, 50);
+  context.strokeStyle = SKIN_LINE;
   context.lineWidth = 3.5;
   context.stroke();
 
-  // three hair curls
-  context.strokeStyle = INK;
-  context.lineWidth = 7;
-  context.lineCap = "round";
-  [[150, 80, 11], [180, 73, 13], [210, 80, 11]].forEach(([cx, cy, radius]) => {
-    context.beginPath();
-    context.arc(cx, cy, radius, Math.PI * 1.02, Math.PI * 1.98);
-    context.stroke();
-  });
+  // hair: fringe plus two little buns
+  context.fillStyle = HAIR;
+  context.beginPath();
+  context.moveTo(114, 108);
+  context.quadraticCurveTo(126, 70, 180, 70);
+  context.quadraticCurveTo(234, 70, 246, 108);
+  context.quadraticCurveTo(222, 92, 196, 102);
+  context.quadraticCurveTo(180, 96, 166, 104);
+  context.quadraticCurveTo(140, 92, 114, 108);
+  context.closePath();
+  context.fill();
 
-  // eyebrows
-  context.strokeStyle = INK;
-  context.lineWidth = 4;
-  [156, 204].forEach((x) => {
+  [
+    [124, 84, 17],
+    [236, 84, 17],
+  ].forEach(([cx, cy, radius]) => {
     context.beginPath();
-    context.moveTo(x - 12, eyeY - 22);
-    context.quadraticCurveTo(x, eyeY - 28, x + 12, eyeY - 22);
-    context.stroke();
-  });
-
-  // eyes with a sparkle
-  [156, 204].forEach((x) => {
-    if (blink) {
-      context.beginPath();
-      context.strokeStyle = INK;
-      context.lineWidth = 4;
-      context.moveTo(x - 9, eyeY);
-      context.lineTo(x + 9, eyeY);
-      context.stroke();
-      return;
-    }
-    context.beginPath();
-    context.arc(x, eyeY, 8, 0, Math.PI * 2);
-    context.fillStyle = INK;
+    context.arc(cx, cy, radius, 0, Math.PI * 2);
+    context.fillStyle = HAIR;
     context.fill();
     context.beginPath();
-    context.arc(x - 2.6, eyeY - 2.6, 2.4, 0, Math.PI * 2);
-    context.fillStyle = "#ffffff";
+    context.arc(cx - 5, cy - 5, 4, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.14)";
     context.fill();
   });
 
   // cheeks
   context.fillStyle = CHEEK;
-  [[139, 172], [221, 172]].forEach(([cx, cy]) => {
+  [
+    [136, 174],
+    [224, 174],
+  ].forEach(([cx, cy]) => {
     context.beginPath();
-    context.ellipse(cx, cy, 13, 7.5, 0, 0, Math.PI * 2);
+    context.ellipse(cx, cy, 15, 8.5, 0, 0, Math.PI * 2);
     context.fill();
   });
 
-  // mouth: a gentle smile that opens while she "speaks" the word
+  // eyes, with a highlight and a tiny star
+  [152, 208].forEach((x) => {
+    if (blink) {
+      context.beginPath();
+      context.strokeStyle = INK;
+      context.lineWidth = 4.5;
+      context.lineCap = "round";
+      context.moveTo(x - 10, eyeY);
+      context.quadraticCurveTo(x, eyeY + 4, x + 10, eyeY);
+      context.stroke();
+      return;
+    }
+    context.beginPath();
+    context.ellipse(x, eyeY, 9.5, 11, 0, 0, Math.PI * 2);
+    context.fillStyle = INK;
+    context.fill();
+    context.beginPath();
+    context.arc(x - 3, eyeY - 4, 3.6, 0, Math.PI * 2);
+    context.fillStyle = "#ffffff";
+    context.fill();
+    context.beginPath();
+    context.arc(x + 3.4, eyeY + 4, 1.7, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.7)";
+    context.fill();
+  });
+
+  // eyebrows: soft, so she reads friendly rather than surprised
+  context.strokeStyle = "rgba(59, 42, 77, 0.75)";
+  context.lineWidth = 3.4;
+  [152, 208].forEach((x) => {
+    context.beginPath();
+    context.moveTo(x - 11, eyeY - 24);
+    context.quadraticCurveTo(x, eyeY - 29, x + 11, eyeY - 24);
+    context.stroke();
+  });
+
+  // mouth
   if (mouthOpen) {
     context.beginPath();
-    context.ellipse(180, 180, 12, 9, 0, 0, Math.PI * 2);
+    context.ellipse(180, 186, 13, 10, 0, 0, Math.PI * 2);
     context.fillStyle = "#8c3b32";
     context.fill();
-    context.strokeStyle = OUTLINE;
+    context.beginPath();
+    context.ellipse(180, 191, 7, 4, 0, 0, Math.PI * 2);
+    context.fillStyle = "#d9736b";
+    context.fill();
+    context.beginPath();
+    context.ellipse(180, 186, 13, 10, 0, 0, Math.PI * 2);
+    context.strokeStyle = SKIN_LINE;
     context.lineWidth = 2.5;
     context.stroke();
   } else {
@@ -207,50 +324,96 @@ function drawHead(context, { blink, mouthOpen }) {
     context.strokeStyle = INK;
     context.lineWidth = 4;
     context.lineCap = "round";
-    context.moveTo(168, 176);
-    context.quadraticCurveTo(180, 188, 192, 176);
+    context.moveTo(170, 182);
+    context.quadraticCurveTo(180, 193, 190, 182);
     context.stroke();
+  }
+}
+
+// A few four-point stars drifting around her while a word is being signed.
+function drawSparkles(context, time) {
+  const stars = [
+    [54, 130, 0],
+    [316, 168, 1.6],
+    [70, 296, 3.1],
+    [300, 320, 4.4],
+  ];
+  context.fillStyle = "rgba(255, 200, 120, 0.85)";
+  for (const [x, y, phase] of stars) {
+    const pulse = 0.6 + 0.4 * Math.sin(time / 420 + phase);
+    const radius = 5 * pulse + 1.5;
+    context.save();
+    context.translate(x, y + Math.sin(time / 900 + phase) * 4);
+    context.beginPath();
+    for (let i = 0; i < 8; i += 1) {
+      const r = i % 2 === 0 ? radius : radius * 0.38;
+      const angle = (Math.PI / 4) * i - Math.PI / 2;
+      const px = Math.cos(angle) * r;
+      const py = Math.sin(angle) * r;
+      if (i === 0) context.moveTo(px, py);
+      else context.lineTo(px, py);
+    }
+    context.closePath();
+    context.fill();
+    context.restore();
   }
 }
 
 function drawChip(context, text) {
   if (!text) return;
   context.font = '600 19px "Sora", "Inter", system-ui, sans-serif';
-  const width = context.measureText(text).width + 34;
+  const width = context.measureText(text).width + 36;
 
   context.beginPath();
-  roundRect(context, 180 - width / 2, 224, width, 34, 17);
-  context.fillStyle = "rgba(13, 17, 23, 0.92)";
+  roundRect(context, 180 - width / 2, 226, width, 34, 17);
+  context.fillStyle = "rgba(28, 17, 40, 0.94)";
   context.fill();
-  context.strokeStyle = "rgba(245, 166, 35, 0.6)";
+  context.strokeStyle = "rgba(255, 176, 74, 0.65)";
   context.lineWidth = 1.5;
   context.stroke();
 
-  context.fillStyle = "#ffffff";
+  context.fillStyle = "#fff6ea";
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.fillText(text, 180, 242);
+  context.fillText(text, 180, 244);
   context.textAlign = "start";
 }
 
 export default function drawNour(context, width, height, state) {
-  const { right = null, left = null, word = "", letter = null, speaking = false, time = 0 } = state;
+  const { right = null, left = null, word = "", letter = null, speaking = false, time = 0, motion = {} } = state;
 
   const scale = Math.min(width / DESIGN_W, height / DESIGN_H);
-  const bob = Math.sin(time / 700) * 2.6;
+  const bob = Math.sin(time / 700) * 2.4;
   const blink = Math.sin(time / 1550) > 0.985;
   const mouthOpen = speaking && Math.sin(time / 190) > 0.1;
+
+  const dx = motion.rx || 0;
+  const dy = motion.ry || 0;
+  const handScale = HAND_SCALE * (motion.scale || 1);
 
   context.clearRect(0, 0, width, height);
   context.save();
   context.translate((width - DESIGN_W * scale) / 2, (height - DESIGN_H * scale) / 2 + bob * scale);
   context.scale(scale, scale);
 
+  drawGlow(context);
   drawBody(context);
   drawHead(context, { blink, mouthOpen });
+  if (word) drawSparkles(context, time);
 
-  drawHand(context, right, { x: 92, y: 356, scale: 58, flip: true });
-  drawHand(context, left, { x: 268, y: 356, scale: 58, flip: false });
+  // Positive rx brings both hands towards the centre; negative takes them apart.
+  drawHand(context, right, {
+    x: RIGHT_HAND.x + dx,
+    y: RIGHT_HAND.y + dy,
+    scale: handScale,
+    flip: true,
+  });
+  drawHand(context, left, {
+    x: LEFT_HAND.x - dx,
+    y: LEFT_HAND.y + dy,
+    scale: handScale,
+    flip: false,
+  });
 
   drawChip(context, letter ? `${word} · ${letter}` : word);
 

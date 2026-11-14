@@ -6,15 +6,32 @@
 // measure the distance from the input to the nearest sign the model actually
 // learned. Above `reject_distance` we show "sign?" instead of guessing.
 
+import { readLearned } from "@/lib/learnedModel";
+
 let cachedModel = null;
 
 export async function loadModel() {
-  if (cachedModel) return cachedModel;
-  const response = await fetch("/models/model.json", { cache: "no-store" });
-  if (!response.ok) throw new Error("model.json could not be loaded");
-  const model = await response.json();
-  cachedModel = model;
-  return model;
+  if (!cachedModel) {
+    const response = await fetch("/models/model.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("model.json could not be loaded");
+    cachedModel = await response.json();
+  }
+  // Words trained on this device are re-read on every load, so a new training
+  // is picked up without reloading the page.
+  cachedModel.learned = readLearned();
+  return cachedModel;
+}
+
+function nearestLearnedWord(standardised, learned) {
+  if (!learned?.words?.length) return null;
+  let best = null;
+  for (const word of learned.words) {
+    let total = 0;
+    for (let i = 0; i < standardised.length; i += 1) total += (standardised[i] - word.prototype[i]) ** 2;
+    const distance = Math.sqrt(total);
+    if (!best || distance < best.distance) best = { label: word.label, distance, radius: word.radius };
+  }
+  return best;
 }
 
 function softmax(logits) {
@@ -55,12 +72,27 @@ export function classify(vector, model) {
 
   const rejected = distance > model.reject_distance;
 
+  // A word learned from recordings on this device is used only when it sits
+  // clearly closer than the nearest sign of the bundled model.
+  const learned = nearestLearnedWord(standardised, model.learned);
+  if (learned && learned.distance < learned.radius && learned.distance + 0.1 < distance) {
+    return {
+      label: learned.label,
+      guess: learned.label,
+      confidence: Math.max(0.55, Math.min(0.99, 1 - learned.distance / (learned.radius * 2))),
+      distance: learned.distance,
+      rejected: false,
+      origin: "learned",
+    };
+  }
+
   return {
     label: rejected ? null : model.labels[best],
     guess: model.labels[best],
     confidence: probabilities[best],
     distance,
     rejected,
+    origin: rejected ? null : "bundled",
   };
 }
 
