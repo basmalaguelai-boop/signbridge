@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
+import SentenceTranscript from "@/components/call/SentenceTranscript";
 import MeetControl from "@/components/call/MeetControl";
 import SigningTile from "@/components/call/SigningTile";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
@@ -481,6 +482,8 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             lines={captions}
             emptyText="Captions appear here: your signs on one side, their speech on the other."
           />
+
+          <SentenceTranscript roomCode={code} lines={captions} />
 
           {role === "hearing" && (
             <PeerSignReader
