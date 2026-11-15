@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { groupCaptions } from "@/lib/captionGroups";
 
 const SOURCE_STYLE = {
   sign: { label: "sign", className: "border-sign/50 bg-sign/10 text-sign" },
@@ -6,7 +7,7 @@ const SOURCE_STYLE = {
 };
 
 export default function CaptionStrip({ lines = [], emptyText, className = "" }) {
-  const visible = lines.slice(-3);
+  const visible = groupCaptions(lines, 3);
 
   return (
     <section

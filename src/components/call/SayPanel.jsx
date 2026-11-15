@@ -24,7 +24,7 @@ export default function SayPanel({ draft, onDraftChange, onSay }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-foreground">Your sentence</h2>
-          <p className="mt-1 text-xs text-muted-foreground">signs and taps collect here, then go out as one line</p>
+          <p className="mt-1 text-xs text-muted-foreground">signs go out on their own; typed words collect here</p>
         </div>
         <span className="font-mono text-[11px] text-muted-foreground">{tokens.length}/12</span>
       </div>
@@ -34,8 +34,7 @@ export default function SayPanel({ draft, onDraftChange, onSay }) {
           <p className="text-[17px] leading-[1.5] font-medium tracking-tight text-foreground">{draft}</p>
         ) : (
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Sign a word or tap one below. "Say it" sends the sentence; the other person reads it in the caption
-            strip.
+            Every sign you make is already on its way. Type here to add a line by hand, then "Say it".
           </p>
         )}
       </div>

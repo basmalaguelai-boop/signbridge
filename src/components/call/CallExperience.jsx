@@ -18,6 +18,7 @@ import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
 import useSignQueue from "@/hooks/useSignQueue";
+import { groupCaptions } from "@/lib/captionGroups";
 
 const STATUS_TEXT = {
   idle: "Not connected",
@@ -211,7 +212,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     };
 
     load();
-    const interval = setInterval(load, 2000);
+    const interval = setInterval(load, 1000);
     return () => {
       alive = false;
       clearInterval(interval);
@@ -225,13 +226,15 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     mode,
     // A read sign joins the sentence being built instead of firing a line of its own;
     // spelled letters join the word in progress, without spaces.
-    onWord: (word) =>
-      setDraft((previous) => {
-        if (mode === "spell") return `${previous}${word}`.slice(0, 40);
-        const tokens = previous.trim().split(/\s+/).filter(Boolean);
-        if (tokens.length >= 12) return previous;
-        return previous ? `${previous} ${word}` : word;
-      }),
+    onWord: (word) => {
+      // Spell mode builds a word letter by letter; a read sign, on the other
+      // hand, leaves for the other side the moment it is recognised.
+      if (mode === "spell") {
+        setDraft((previous) => `${previous}${word}`.slice(0, 40));
+        return;
+      }
+      pushCaption(word, "sign");
+    },
   });
 
   const submitJoin = (event) => {
@@ -254,7 +257,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     navigate({ to: "/" });
   };
 
-  const lastCaption = captions[captions.length - 1];
+  const lastCaption = groupCaptions(captions, 1)[0];
 
   return (
     <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
