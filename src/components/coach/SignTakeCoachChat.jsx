@@ -11,7 +11,7 @@ const TITLE = "SignTake coach";
 const QUICK = [
   { label: "Record my first take", ask: "Walk me through recording my first SignTake take, step by step." },
   { label: "What makes a good take?", ask: "What makes a take easy for the model to learn from? Give me the camera, light and hand rules." },
-  { label: "Look at my takes", ask: "Look at the takes I have recorded and tell me which sign needs more." },
+  { label: "A sign isn't read", ask: "One of my signs is not recognised during a call. What should I check, in order?" },
 ];
 
 export default function SignTakeCoachChat({ roomCode }) {
@@ -97,7 +97,7 @@ export default function SignTakeCoachChat({ roomCode }) {
         {messages.length === 0 && (
           <p className="rounded-2xl bg-white/[0.04] px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
             A take is two seconds of one sign, kept as hand coordinates only. Ask me how to record one, what the
-            camera should see, or which of your signs still needs takes.
+            camera should see, or why a sign is not being read.
           </p>
         )}
 
