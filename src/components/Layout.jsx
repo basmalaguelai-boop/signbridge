@@ -5,6 +5,7 @@ const NAV = [
   { to: "/", label: "Call" },
   { to: "/vocabulary", label: "Vocabulary" },
   { to: "/about", label: "About" },
+  { to: "/submission", label: "Write-up" },
 ];
 
 export default function Layout() {
@@ -45,7 +46,7 @@ export default function Layout() {
             SignBridge is a prototype: 13 signs are read by the model, anything else is spelled letter by letter. It is
             not an interpreter and does not replace a qualified sign language interpreter.
           </p>
-          <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground/80">AI + Health track</p>
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground/80">AI + Languages track</p>
         </div>
       </footer>
     </div>

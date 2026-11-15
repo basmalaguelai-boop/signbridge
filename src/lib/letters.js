@@ -6,6 +6,7 @@
 // measured as half the distance to the closest other letter, so letters that
 // look alike (R and U, M and N) stay narrow instead of swallowing each other.
 
+import { ASL_PROTOTYPES } from "@/lib/aslGestures";
 import { handVector, letterPose, makeHand } from "@/lib/signPoses";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
@@ -16,16 +17,29 @@ function distance(a, b) {
   return Math.sqrt(total);
 }
 
+/** The same handshape flipped left to right, so a letter reads in either hand. */
+function flipped(vector) {
+  return vector.map((value, index) => (index % 2 === 0 ? -value : value));
+}
+
+// The alphabet comes from a public A to Z hand gesture dataset on GitHub
+// (src/lib/aslGestures.js holds the averages and credits the source). A letter
+// the dataset does not cover falls back to the hand-authored pose, so the
+// alphabet is never short of a shape.
 const PROTOTYPES = ALPHABET.map((label) => ({
   label,
-  vector: handVector(makeHand(letterPose(label))),
+  vectors: ASL_PROTOTYPES[label]
+    ? [ASL_PROTOTYPES[label], flipped(ASL_PROTOTYPES[label])]
+    : [handVector(makeHand(letterPose(label)))],
 }));
 
 const RADIUS = PROTOTYPES.map((proto) => {
   let nearest = Infinity;
   for (const other of PROTOTYPES) {
     if (other.label === proto.label) continue;
-    nearest = Math.min(nearest, distance(proto.vector, other.vector));
+    for (const mine of proto.vectors) {
+      for (const theirs of other.vectors) nearest = Math.min(nearest, distance(mine, theirs));
+    }
   }
   // Half the gap to the closest lookalike, but never so narrow that a real hand
   // can never fall inside it.
@@ -43,7 +57,7 @@ export function matchLetter(points) {
   let bestDistance = Infinity;
   let secondDistance = Infinity;
   PROTOTYPES.forEach((proto, index) => {
-    const value = distance(vector, proto.vector);
+    const value = Math.min(...proto.vectors.map((shape) => distance(vector, shape)));
     if (value < bestDistance) {
       secondDistance = bestDistance;
       bestDistance = value;
