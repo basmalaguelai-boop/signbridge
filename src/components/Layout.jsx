@@ -2,7 +2,7 @@ import { Link, Outlet } from "@tanstack/react-router";
 import SignBridgeMark from "@/components/SignBridgeMark";
 
 const NAV = [
-  { to: "/", label: "Call" },
+  { to: "/", label: "Home" },
   { to: "/vocabulary", label: "Vocabulary" },
   { to: "/about", label: "About" },
   { to: "/submission", label: "Write-up" },

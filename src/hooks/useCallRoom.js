@@ -35,6 +35,7 @@ export default function useCallRoom(mode = null) {
   const [role, setRole] = useState(null); // "host" | "guest"
   const [peerMode, setPeerMode] = useState(null); // "deaf" | "hearing"
   const [peerPresent, setPeerPresent] = useState(null); // true = still in the room
+  const [peerWasHere, setPeerWasHere] = useState(false); // they joined at least once
   const [status, setStatus] = useState("idle"); // idle | waiting | connecting | connected | ended | error
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
@@ -131,6 +132,7 @@ export default function useCallRoom(mode = null) {
     seenWrittenRef.current = 0;
     setPeerMode(null);
     setPeerPresent(null);
+    setPeerWasHere(false);
     setRole(null);
     setCode("");
     setStatus("idle");
@@ -283,6 +285,7 @@ export default function useCallRoom(mode = null) {
       if (theirMode) setPeerMode(theirMode);
 
       const theirSeen = role === "host" ? room.guestSeen : room.hostSeen;
+      if (theirSeen) setPeerWasHere(true);
       setPeerPresent(Boolean(theirSeen) && Date.now() - new Date(theirSeen).getTime() < 20000);
 
       if (Date.now() - seenWrittenRef.current > 6000) {
@@ -373,6 +376,7 @@ export default function useCallRoom(mode = null) {
     remoteStream,
     peerMode,
     peerPresent,
+    peerWasHere,
     startCamera,
     createCall,
     joinCall,

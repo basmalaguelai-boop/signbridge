@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import CallExperience from "@/components/call/CallExperience";
 
 export const Route = createFileRoute("/call")({
@@ -8,6 +8,11 @@ export const Route = createFileRoute("/call")({
     const raw = typeof search.code === "string" ? search.code.trim().toUpperCase().slice(0, 6) : "";
     const start = String(search.start) === "1" ? 1 : undefined;
     return { role, code: raw || undefined, start };
+  },
+  // Opening the app lands on the home page: the call screen only opens when the
+  // visitor actually asked for a call.
+  beforeLoad: ({ search }) => {
+    if (!search.code && !search.start) throw redirect({ to: "/" });
   },
   head: () => ({
     meta: [

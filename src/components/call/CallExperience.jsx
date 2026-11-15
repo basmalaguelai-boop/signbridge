@@ -42,6 +42,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     remoteStream,
     peerMode,
     peerPresent,
+    peerWasHere,
     startCamera,
     createCall,
     joinCall,
@@ -280,7 +281,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           {STATUS_TEXT[status] || status}
         </span>
 
-        {code && peerPresent !== null && (
+        {code && peerWasHere && (
           <span
             className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
               peerPresent
@@ -366,7 +367,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             </span>
           )}
 
-          {code && peerPresent === false && (
+          {code && peerWasHere && peerPresent === false && (
             <div className="absolute inset-x-3 top-16 z-10 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-center backdrop-blur">
               <p className="text-sm font-semibold text-white">They left the call, but you're still here.</p>
               <p className="mt-1 text-[11px] leading-relaxed text-white/70">
