@@ -1,13 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Mic, MicOff, Send } from "lucide-react";
-import NourMascot from "@/components/sign/NourMascot";
 import { startListening } from "@/lib/speech";
 import { framesForWord } from "@/lib/signPoses";
 
-export default function SpeechToSignPanel({ onCaption, incoming }) {
-  const [speed, setSpeed] = useState(1);
-  const [queue, setQueue] = useState([]);
-  const [current, setCurrent] = useState("");
+// The controls for speech to sign. Nour herself signs on the call stage, so
+// this panel only listens, types and sets the speed.
+export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", speed = 1, onSpeedChange }) {
   const [typed, setTyped] = useState("");
   const [partial, setPartial] = useState("");
   const [listening, setListening] = useState(false);
@@ -16,16 +14,10 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
 
   useEffect(() => () => controllerRef.current?.stop(), []);
 
-  const enqueue = (text) => {
-    const words = (text || "").toUpperCase().split(/[^A-Z]+/).filter(Boolean);
-    if (words.length === 0) return;
-    setQueue((previous) => [...previous, ...words]);
-  };
-
   const handleFinal = (text) => {
     setPartial("");
     onCaption?.(text, "speech");
-    enqueue(text);
+    onEnqueue?.(text);
   };
 
   const toggleListening = () => {
@@ -50,29 +42,16 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
     }
   };
 
-  useEffect(() => {
-    if (current || queue.length === 0) return;
-    setCurrent(queue[0]);
-    setQueue((previous) => previous.slice(1));
-  }, [current, queue]);
-
-  // Words the other person said are signed here, at this side's chosen speed.
-  useEffect(() => {
-    if (!incoming?.text) return;
-    const words = incoming.text.toUpperCase().split(/[^A-Z]+/).filter(Boolean);
-    if (words.length > 0) setQueue((previous) => [...previous, ...words]);
-  }, [incoming]);
-
   const submitTyped = (event) => {
     event.preventDefault();
     const text = typed.trim();
     if (!text) return;
     onCaption?.(text, "speech");
-    enqueue(text);
+    onEnqueue?.(text);
     setTyped("");
   };
 
-  const plan = framesForWord(current);
+  const plan = framesForWord(word);
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
@@ -95,17 +74,11 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
         </button>
       </div>
 
-      <div className="mascot-stage mt-4 overflow-hidden rounded-2xl border border-border/80">
-        <div className="h-[330px]">
-          <NourMascot word={current} speed={speed} onFinished={() => setCurrent("")} />
-        </div>
-      </div>
-
       <div className="mt-3 flex min-h-[22px] flex-wrap items-center gap-2 text-xs">
-        {current ? (
+        {word ? (
           <>
             <span className="rounded-full border border-sign/50 bg-sign/15 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-sign">
-              signing {current}
+              Nour signs {word}
             </span>
             {plan.fingerspelled && (
               <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">
@@ -125,7 +98,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
           <label htmlFor="sign-speed" className="text-xs font-medium text-muted-foreground">
             Signing speed
           </label>
-          <span className="font-mono text-xs text-foreground">{speed.toFixed(2)}×</span>
+          <span className="font-mono text-xs text-foreground">{Number(speed).toFixed(2)}×</span>
         </div>
         <input
           id="sign-speed"
@@ -134,7 +107,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
           max="2"
           step="0.25"
           value={speed}
-          onChange={(event) => setSpeed(Number(event.target.value))}
+          onChange={(event) => onSpeedChange?.(Number(event.target.value))}
           className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#f5a623]"
         />
         <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground/70">

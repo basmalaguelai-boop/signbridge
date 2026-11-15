@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, PhoneOff, Plus, Repeat } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { Camera, Check, Hand, Link2, PhoneOff, Plus, Repeat, Video } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import VideoTile from "@/components/call/VideoTile";
+import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
+import MeetControl from "@/components/call/MeetControl";
+import SigningTile from "@/components/call/SigningTile";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
 import RoomShare from "@/components/call/RoomShare";
 import RoleChoice from "@/components/call/RoleChoice";
@@ -13,6 +16,7 @@ import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
+import useSignQueue from "@/hooks/useSignQueue";
 
 const STATUS_TEXT = {
   idle: "Not connected",
@@ -24,7 +28,10 @@ const STATUS_TEXT = {
   error: "Problem",
 };
 
-export default function CallExperience({ initialCode = "" }) {
+const SOURCE_LABEL = { sign: "you signed", speech: "they said" };
+
+export default function CallExperience({ initialCode = "", initialRole = null }) {
+  const navigate = useNavigate();
   const { code, status, busy, error, localStream, remoteStream, startCamera, createCall, joinCall, endCall } =
     useCallRoom();
 
@@ -40,21 +47,34 @@ export default function CallExperience({ initialCode = "" }) {
   const [incomingSpeech, setIncomingSpeech] = useState(null);
   const [draft, setDraft] = useState("");
   const [role, setRole] = useState(null);
+  const [speed, setSpeed] = useState(1);
+  const [copied, setCopied] = useState(false);
 
   const myCaptionIds = useRef(new Set());
   const lastIncomingId = useRef(null);
   const primed = useRef(false);
 
-  // The starting question: which side of the call this person is on. Kept so it
-  // is only asked once per device.
+  const { current: signingWord, enqueue: enqueueWords, finish: finishWord } = useSignQueue(incomingSpeech);
+
+  // The side of the call this person is on: the address bar wins, then the
+  // choice remembered on this device.
   useEffect(() => {
+    if (initialRole === "deaf" || initialRole === "hearing") {
+      setRole(initialRole);
+      try {
+        window.localStorage.setItem("signbridge.role", initialRole);
+      } catch {
+        /* the choice still holds for this call */
+      }
+      return;
+    }
     try {
       const saved = window.localStorage.getItem("signbridge.role");
       if (saved === "hearing" || saved === "deaf") setRole(saved);
     } catch {
       /* the question is simply asked again */
     }
-  }, []);
+  }, [initialRole]);
 
   const chooseRole = (next) => {
     setRole(next);
@@ -191,144 +211,220 @@ export default function CallExperience({ initialCode = "" }) {
     joinCall(joinCode);
   };
 
+  const copyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/join/${code}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const leave = () => {
+    endCall();
+    navigate({ to: "/" });
+  };
+
+  const lastCaption = captions[captions.length - 1];
+
   return (
-    <div className="grid gap-3 lg:grid-cols-[1.7fr_1fr] lg:gap-4">
-      <div className="space-y-3">
-        {!role && <RoleChoice onChoose={chooseRole} />}
-
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3">
-          <button
-            type="button"
-            onClick={startCamera}
-            disabled={Boolean(localStream) || busy}
-            className="flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-foreground disabled:opacity-50"
-          >
-            <Camera className="h-4 w-4" aria-hidden="true" />
-            Start camera
-          </button>
-          <button
-            type="button"
-            onClick={createCall}
-            disabled={Boolean(code) || busy}
-            className="flex h-10 items-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
-          >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Create a call
-          </button>
-          {code && (
-            <button
-              type="button"
-              onClick={endCall}
-              className="flex h-10 items-center gap-2 rounded-xl border border-destructive/50 bg-destructive/15 px-3 text-sm font-semibold text-foreground"
-            >
-              <PhoneOff className="h-4 w-4" aria-hidden="true" />
-              End call
-            </button>
-          )}
-          <span className="ml-auto flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
-            <span className={`h-1.5 w-1.5 rounded-full ${status === "connected" ? "bg-sign" : status === "error" ? "bg-destructive" : "bg-muted-foreground"}`} />
-            {STATUS_TEXT[status] || status}
+    <div className="flex min-h-screen flex-col bg-background lg:h-screen lg:overflow-hidden">
+      <header className="flex flex-wrap items-center gap-2 border-b border-border bg-card px-3 py-2.5 sm:px-4">
+        <Link to="/" className="flex items-center gap-2 rounded-xl py-1 pr-2 text-sm font-bold tracking-tight text-foreground">
+          <span className="grid h-7 w-7 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <Hand className="h-4 w-4" aria-hidden="true" />
           </span>
-          {role && (
-            <button
-              type="button"
-              onClick={() => chooseRole(null)}
-              className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
-              {role === "hearing" ? "I speak" : "I sign"} · change
-            </button>
+          SignBridge
+        </Link>
+
+        {code && (
+          <button
+            type="button"
+            onClick={copyInvite}
+            className="flex items-center gap-2 rounded-full border border-border bg-secondary/60 px-3 py-1.5 text-xs font-semibold text-foreground"
+            title="Copy the invite link"
+          >
+            <span className="font-mono tracking-[0.18em]">{code}</span>
+            {copied ? <Check className="h-3.5 w-3.5 text-sign" aria-hidden="true" /> : <Link2 className="h-3.5 w-3.5" aria-hidden="true" />}
+          </button>
+        )}
+
+        <span className="ml-auto flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground">
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              status === "connected" ? "bg-sign" : status === "error" ? "bg-destructive" : "bg-muted-foreground"
+            }`}
+          />
+          {STATUS_TEXT[status] || status}
+        </span>
+
+        {role && (
+          <button
+            type="button"
+            onClick={() => chooseRole(null)}
+            className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+            {role === "hearing" ? "I speak" : "I sign"} · change
+          </button>
+        )}
+      </header>
+
+      {error && (
+        <p className="mx-3 mt-2 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-foreground lg:mx-4">
+          {error}
+        </p>
+      )}
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row lg:p-4">
+        <section
+          aria-label="Call stage"
+          className="mascot-stage relative min-h-[320px] overflow-hidden rounded-3xl border border-border lg:min-h-0 lg:flex-1"
+        >
+          {remoteStream ? (
+            <video
+              ref={peerVideoRef}
+              autoPlay
+              playsInline
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 grid place-items-center px-6 text-center">
+              <div>
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-white/15 bg-white/5">
+                  <Video className="h-5 w-5 text-white/60" aria-hidden="true" />
+                </span>
+                <p className="mt-3 text-sm font-semibold text-white/85">
+                  {code ? "Waiting for the other person" : "No call yet"}
+                </p>
+                <p className="mx-auto mt-1 max-w-[34ch] text-xs leading-relaxed text-white/60">
+                  {code
+                    ? "Send them the invite link from the bar above. Once they join, their camera fills this stage."
+                    : "Create a call on the right, or join one with a code. Your camera appears here."}
+                </p>
+              </div>
+            </div>
           )}
-        </div>
 
-        {error && (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-foreground">
-            {error}
-          </p>
-        )}
+          <div className="absolute right-3 top-3 z-10 w-[132px] sm:w-[188px]">
+            <SelfTile
+              videoRef={selfVideoRef}
+              overlayRef={selfOverlayRef}
+              hasVideo={Boolean(localStream)}
+            />
+          </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <VideoTile
-            label="You"
-            hint="Camera off — start your camera to appear here."
-            videoRef={selfVideoRef}
-            overlayRef={selfOverlayRef}
-            hasVideo={Boolean(localStream)}
-            mirrored
-            statusLabel={localStream ? "Live" : "Idle"}
+          <SigningTile word={signingWord} speed={speed} onFinished={finishWord} />
+
+          {lastCaption && (
+            <p className="pointer-events-none absolute bottom-3 left-[196px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
+              <span className="mr-2 align-middle font-mono text-[10px] uppercase tracking-[0.14em] text-sign">
+                {SOURCE_LABEL[lastCaption.source] || lastCaption.source}
+              </span>
+              {lastCaption.text}
+            </p>
+          )}
+        </section>
+
+        <aside className="space-y-3 pb-20 lg:w-[358px] lg:shrink-0 lg:overflow-y-auto lg:pb-2 lg:pr-1">
+          {role === null && <RoleChoice onChoose={chooseRole} />}
+
+          {role === "deaf" && (
+            <SignReaderPanel
+              active={reading}
+              onToggle={() => setReading((current) => !current)}
+              hasCamera={Boolean(localStream)}
+              status={readStatus}
+              readout={readout}
+              error={readError}
+              mode={mode}
+              onModeChange={setMode}
+            />
+          )}
+
+          {role === "deaf" && (
+            <SpeechToSignPanel
+              onCaption={pushCaption}
+              onEnqueue={enqueueWords}
+              word={signingWord}
+              speed={speed}
+              onSpeedChange={setSpeed}
+            />
+          )}
+
+          {role === "deaf" && (
+            <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
+          )}
+
+          <CaptionStrip
+            lines={captions}
+            emptyText="Captions appear here: your signs on one side, their speech on the other."
           />
-          <VideoTile
-            label="The other person"
-            hint={code ? "Waiting for someone to join with your room code." : "Create a call or join one with a code."}
-            videoRef={peerVideoRef}
-            hasVideo={Boolean(remoteStream)}
-            muted={false}
-            statusLabel={remoteStream ? "Live" : undefined}
-          />
-        </div>
 
-        <CaptionStrip
-          lines={captions}
-          emptyText="Captions appear here: your signs on one side, their speech on the other."
-        />
+          {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 
-        <CaptionAssistant roomCode={code} lines={captions} />
+          {code ? (
+            <RoomShare code={code} />
+          ) : (
+            <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+              <h2 className="text-sm font-semibold text-foreground">Start or join a call</h2>
+              <button
+                type="button"
+                onClick={createCall}
+                disabled={busy}
+                className="mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                Create a call
+              </button>
 
-        <SignTakeCoach roomCode={code} />
+              <form onSubmit={submitJoin} className="mt-3 flex gap-2">
+                <input
+                  aria-label="Room code"
+                  value={joinCode}
+                  onChange={(event) => setJoinCode(event.target.value.toUpperCase().slice(0, 6))}
+                  placeholder="ABC123"
+                  className="h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm uppercase tracking-[0.2em] text-foreground placeholder:text-muted-foreground/60"
+                />
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="h-10 shrink-0 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-foreground disabled:opacity-50"
+                >
+                  Join
+                </button>
+              </form>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">No account needed to join a call.</p>
+            </section>
+          )}
 
-        {role === "deaf" && (
-          <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
-        )}
+          <CaptionAssistant roomCode={code} lines={captions} />
+
+          <SignTakeCoach roomCode={code} />
+        </aside>
       </div>
 
-      <div className="space-y-3">
-        {role === "deaf" && <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />}
-
-        {code ? (
-          <RoomShare code={code} />
-        ) : (
-          <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-foreground">Join with a code</h2>
-            <form onSubmit={submitJoin} className="mt-3 flex gap-2">
-              <input
-                aria-label="Room code"
-                value={joinCode}
-                onChange={(event) => setJoinCode(event.target.value.toUpperCase().slice(0, 6))}
-                placeholder="ABC123"
-                className="h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm uppercase tracking-[0.2em] text-foreground placeholder:text-muted-foreground/60"
-              />
-              <button
-                type="submit"
-                disabled={busy}
-                className="h-10 shrink-0 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-foreground disabled:opacity-50"
-              >
-                Join
-              </button>
-            </form>
-            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">No account needed to join a call.</p>
-          </section>
-        )}
-
-        {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
-
-        {role === "deaf" && (
-          <SignReaderPanel
-            active={reading}
-            onToggle={() => setReading((current) => !current)}
-            hasCamera={Boolean(localStream)}
-            status={readStatus}
-            readout={readout}
-            error={readError}
-            mode={mode}
-            onModeChange={setMode}
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-3">
+        <div className="pointer-events-auto flex items-center gap-2 rounded-full border border-white/10 bg-foreground px-3 py-2 shadow-[0_18px_40px_-18px_rgba(36,21,9,0.8)]">
+          <MeetControl
+            icon={Camera}
+            label={localStream ? "Camera on" : "Start camera"}
+            active={Boolean(localStream)}
+            disabled={Boolean(localStream) || busy}
+            onClick={startCamera}
           />
-        )}
-
-        {role === null && (
-          <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm leading-relaxed text-muted-foreground">
-            Choose a side above, and the panels for it appear here.
-          </p>
-        )}
+          {role === "deaf" && (
+            <MeetControl
+              icon={Hand}
+              label={reading ? "Stop reading my signs" : "Read my signs"}
+              active={reading}
+              disabled={!localStream}
+              onClick={() => setReading((current) => !current)}
+            />
+          )}
+          {code && <MeetControl icon={PhoneOff} label="Leave the call" danger onClick={leave} />}
+        </div>
       </div>
     </div>
   );
