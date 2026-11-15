@@ -3,6 +3,7 @@ import { Camera, PhoneOff, Plus, Repeat } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import VideoTile from "@/components/call/VideoTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
+import CaptionAssistant from "@/components/call/CaptionAssistant";
 import RoomShare from "@/components/call/RoomShare";
 import RoleChoice from "@/components/call/RoleChoice";
 import SpeakPanel from "@/components/call/SpeakPanel";
@@ -269,6 +270,8 @@ export default function CallExperience({ initialCode = "" }) {
           lines={captions}
           emptyText="Captions appear here: your signs on one side, their speech on the other."
         />
+
+        <CaptionAssistant roomCode={code} lines={captions} />
 
         {role === "deaf" && (
           <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
