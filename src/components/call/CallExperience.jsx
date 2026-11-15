@@ -9,6 +9,7 @@ import MeetControl from "@/components/call/MeetControl";
 import SigningTile from "@/components/call/SigningTile";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
 import RoomShare from "@/components/call/RoomShare";
+import StageInvite from "@/components/call/StageInvite";
 import RoleChoice from "@/components/call/RoleChoice";
 import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
@@ -63,6 +64,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   const [draft, setDraft] = useState("");
   const [speed, setSpeed] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [inviteUrl, setInviteUrl] = useState("");
 
   const myCaptionIds = useRef(new Set());
   const lastIncomingId = useRef(null);
@@ -107,6 +109,10 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   useEffect(() => {
     if (peerVideoRef.current && remoteStream) peerVideoRef.current.srcObject = remoteStream;
   }, [remoteStream]);
+
+  useEffect(() => {
+    setInviteUrl(code ? `${window.location.origin}/join/${code}` : "");
+  }, [code]);
 
   useEffect(() => {
     if (!initialCode || autoJoined) return;
@@ -352,9 +358,12 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
                 </p>
                 <p className="mx-auto mt-1 max-w-[34ch] text-xs leading-relaxed text-white/60">
                   {code
-                    ? "Send them the invite link from the bar above. Once they join, their camera fills this stage."
+                    ? "Send them this link. Once they join, their camera fills this stage."
                     : "Create a call on the right, or join one with a code. Your camera appears here."}
                 </p>
+                {code && (
+                  <StageInvite code={code} inviteUrl={inviteUrl} copied={copied} onCopy={copyInvite} />
+                )}
               </div>
             </div>
           )}
