@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Camera, Check, Hand, Link2, PhoneOff, Plus, Repeat, Video } from "lucide-react";
+import { Camera, Check, Hand, Link2, MessageSquare, PhoneOff, Plus, Repeat, Video } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
@@ -30,10 +30,23 @@ const STATUS_TEXT = {
 
 const SOURCE_LABEL = { sign: "you signed", speech: "they said" };
 
-export default function CallExperience({ initialCode = "", initialRole = null }) {
+export default function CallExperience({ initialCode = "", initialRole = null, autoStart = false }) {
   const navigate = useNavigate();
-  const { code, status, busy, error, localStream, remoteStream, startCamera, createCall, joinCall, endCall } =
-    useCallRoom();
+  const [role, setRole] = useState(null);
+  const {
+    code,
+    status,
+    busy,
+    error,
+    localStream,
+    remoteStream,
+    peerMode,
+    peerPresent,
+    startCamera,
+    createCall,
+    joinCall,
+    endCall,
+  } = useCallRoom(role);
 
   const selfVideoRef = useRef(null);
   const selfOverlayRef = useRef(null);
@@ -44,9 +57,9 @@ export default function CallExperience({ initialCode = "", initialRole = null })
   const [captions, setCaptions] = useState([]);
   const [joinCode, setJoinCode] = useState(initialCode);
   const [autoJoined, setAutoJoined] = useState(false);
+  const [autoStarted, setAutoStarted] = useState(false);
   const [incomingSpeech, setIncomingSpeech] = useState(null);
   const [draft, setDraft] = useState("");
-  const [role, setRole] = useState(null);
   const [speed, setSpeed] = useState(1);
   const [copied, setCopied] = useState(false);
 
@@ -100,6 +113,14 @@ export default function CallExperience({ initialCode = "", initialRole = null })
     setJoinCode(initialCode.toUpperCase());
     joinCall(initialCode);
   }, [initialCode, autoJoined, joinCall]);
+
+  // The landing page already asked "start a call", so the room opens on arrival
+  // instead of asking for a second press.
+  useEffect(() => {
+    if (!autoStart || initialCode || autoStarted) return;
+    setAutoStarted(true);
+    createCall();
+  }, [autoStart, initialCode, autoStarted, createCall]);
 
   useEffect(() => {
     if (!localStream && reading) setReading(false);
@@ -259,15 +280,45 @@ export default function CallExperience({ initialCode = "", initialRole = null })
           {STATUS_TEXT[status] || status}
         </span>
 
-        {role && (
-          <button
-            type="button"
-            onClick={() => chooseRole(null)}
-            className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+        {code && peerPresent !== null && (
+          <span
+            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+              peerPresent
+                ? "border-sign/50 bg-sign/10 text-foreground"
+                : "border-border bg-secondary/60 text-muted-foreground"
+            }`}
+            title={peerPresent ? "The other person is in the call" : "The other person left, your room is still open"}
           >
-            <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
-            {role === "hearing" ? "I speak" : "I sign"} · change
-          </button>
+            <span className={`h-1.5 w-1.5 rounded-full ${peerPresent ? "bg-sign" : "bg-muted-foreground"}`} />
+            {peerPresent ? "They're here" : "They left · I'm still here"}
+          </span>
+        )}
+
+        {role && (
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-bold ${
+                role === "deaf"
+                  ? "border-sign/60 bg-sign/15 text-foreground"
+                  : "border-primary/50 bg-primary/10 text-foreground"
+              }`}
+            >
+              {role === "deaf" ? (
+                <Hand className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              {role === "deaf" ? "Deaf · I sign" : "Hearing · I speak"}
+            </span>
+            <button
+              type="button"
+              onClick={() => chooseRole(null)}
+              className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
+              change
+            </button>
+          </div>
         )}
       </header>
 
@@ -307,11 +358,30 @@ export default function CallExperience({ initialCode = "", initialRole = null })
             </div>
           )}
 
+          {remoteStream && (
+            <span className="absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-[11px] font-semibold text-white backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-sign" />
+              Your partner ·{" "}
+              {peerMode === "deaf" ? "deaf, signing" : peerMode === "hearing" ? "hearing, speaking" : "on camera"}
+            </span>
+          )}
+
+          {code && peerPresent === false && (
+            <div className="absolute inset-x-3 top-16 z-10 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-center backdrop-blur">
+              <p className="text-sm font-semibold text-white">They left the call, but you're still here.</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-white/70">
+                Room <span className="font-mono tracking-[0.16em] text-sign">{code}</span> stays open — send it again and
+                they join right back in.
+              </p>
+            </div>
+          )}
+
           <div className="absolute right-3 top-3 z-10 w-[132px] sm:w-[188px]">
             <SelfTile
               videoRef={selfVideoRef}
               overlayRef={selfOverlayRef}
               hasVideo={Boolean(localStream)}
+              mode={role}
             />
           </div>
 

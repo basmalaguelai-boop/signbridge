@@ -6,7 +6,8 @@ export const Route = createFileRoute("/call")({
   validateSearch: (search) => {
     const role = search.role === "deaf" || search.role === "hearing" ? search.role : undefined;
     const raw = typeof search.code === "string" ? search.code.trim().toUpperCase().slice(0, 6) : "";
-    return { role, code: raw || undefined };
+    const start = String(search.start) === "1" ? 1 : undefined;
+    return { role, code: raw || undefined, start };
   },
   head: () => ({
     meta: [
@@ -21,6 +22,8 @@ export const Route = createFileRoute("/call")({
 });
 
 function CallPage() {
-  const { role, code } = Route.useSearch();
-  return <CallExperience initialRole={role ?? null} initialCode={code ?? ""} />;
+  const { role, code, start } = Route.useSearch();
+  return (
+    <CallExperience initialRole={role ?? null} initialCode={code ?? ""} autoStart={Boolean(start)} />
+  );
 }

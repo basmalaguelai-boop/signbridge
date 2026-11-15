@@ -30,9 +30,11 @@ function cameraMessage(error) {
   return error?.message || "The camera could not be started.";
 }
 
-export default function useCallRoom() {
+export default function useCallRoom(mode = null) {
   const [code, setCode] = useState("");
   const [role, setRole] = useState(null); // "host" | "guest"
+  const [peerMode, setPeerMode] = useState(null); // "deaf" | "hearing"
+  const [peerPresent, setPeerPresent] = useState(null); // true = still in the room
   const [status, setStatus] = useState("idle"); // idle | waiting | connecting | connected | ended | error
   const [localStream, setLocalStream] = useState(null);
   const [remoteStream, setRemoteStream] = useState(null);
@@ -50,6 +52,9 @@ export default function useCallRoom() {
   const appliedHostRef = useRef(0);
   const appliedGuestRef = useRef(0);
   const answerSetRef = useRef(false);
+  const seenWrittenRef = useRef(0);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
 
   const ensureCamera = useCallback(async () => {
     if (localStreamRef.current) return localStreamRef.current;
@@ -123,6 +128,9 @@ export default function useCallRoom() {
     appliedGuestRef.current = 0;
     answerSetRef.current = false;
 
+    seenWrittenRef.current = 0;
+    setPeerMode(null);
+    setPeerPresent(null);
     setRole(null);
     setCode("");
     setStatus("idle");
@@ -157,6 +165,8 @@ export default function useCallRoom() {
           answer: "",
           iceHost: "[]",
           iceGuest: "[]",
+          hostMode: modeRef.current || "",
+          hostSeen: new Date().toISOString(),
           status: "waiting",
         });
       }
@@ -233,6 +243,8 @@ export default function useCallRoom() {
         await base44.entities.CallRoom.update(room.id, {
           answer: JSON.stringify(peer.localDescription),
           iceGuest: "[]",
+          guestMode: modeRef.current || "",
+          guestSeen: new Date().toISOString(),
           status: "connecting",
         });
         setStatus("connecting");
@@ -264,6 +276,25 @@ export default function useCallRoom() {
       if (!alive || !room) return;
 
       const peer = peerRef.current;
+
+      // Each side says it is still here, so the other side can tell "they went
+      // quiet" from "they left the call".
+      const theirMode = role === "host" ? room.guestMode : room.hostMode;
+      if (theirMode) setPeerMode(theirMode);
+
+      const theirSeen = role === "host" ? room.guestSeen : room.hostSeen;
+      setPeerPresent(Boolean(theirSeen) && Date.now() - new Date(theirSeen).getTime() < 20000);
+
+      if (Date.now() - seenWrittenRef.current > 6000) {
+        seenWrittenRef.current = Date.now();
+        try {
+          await base44.entities.CallRoom.update(room.id, {
+            [role === "host" ? "hostSeen" : "guestSeen"]: new Date().toISOString(),
+          });
+        } catch {
+          /* retried on the next tick */
+        }
+      }
 
       if (role === "host") {
         if (hostIceRef.current.length !== publishedHostRef.current) {
@@ -340,6 +371,8 @@ export default function useCallRoom() {
     error,
     localStream,
     remoteStream,
+    peerMode,
+    peerPresent,
     startCamera,
     createCall,
     joinCall,

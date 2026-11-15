@@ -10,6 +10,22 @@
       "type": "string",
       "description": "Display name the host typed in (optional)."
     },
+    "hostMode": {
+      "type": "string",
+      "description": "The side the host is on: deaf (signs) or hearing (speaks)."
+    },
+    "guestMode": {
+      "type": "string",
+      "description": "The side the guest is on: deaf (signs) or hearing (speaks)."
+    },
+    "hostSeen": {
+      "type": "string",
+      "description": "ISO timestamp the host last checked in, so the other side knows they are still here."
+    },
+    "guestSeen": {
+      "type": "string",
+      "description": "ISO timestamp the guest last checked in, so the other side knows they are still here."
+    },
     "offer": {
       "type": "string",
       "description": "WebRTC offer SDP, written by the host and read by the guest."

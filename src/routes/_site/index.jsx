@@ -42,7 +42,7 @@ function HomePage() {
     } catch {
       /* the address bar still carries the choice */
     }
-    navigate({ to: "/call", search: { role } });
+    navigate({ to: "/call", search: { role, start: 1 } });
   };
 
   return (
