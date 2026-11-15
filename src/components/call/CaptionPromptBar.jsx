@@ -4,7 +4,12 @@ import { ArrowUp, Plus, X } from "lucide-react";
 const TYPE_MS = 55;
 const ERASE_MS = 28;
 
-export default function CaptionPromptBar({ onSend, placeholder = "Ask what a caption means…" }) {
+export default function CaptionPromptBar({
+  onSend,
+  placeholder = "Ask what a caption means…",
+  allowFiles = true,
+  label = "Message the caption assistant",
+}) {
   const [text, setText] = useState("");
   const [files, setFiles] = useState([]);
   const [typed, setTyped] = useState(placeholder);
@@ -87,7 +92,7 @@ export default function CaptionPromptBar({ onSend, placeholder = "Ask what a cap
             ref={areaRef}
             rows={1}
             value={text}
-            aria-label="Message the caption assistant"
+            aria-label={label}
             onChange={(event) => setText(event.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => setFocused(false)}
@@ -102,29 +107,33 @@ export default function CaptionPromptBar({ onSend, placeholder = "Ask what a cap
           />
 
           <div className="mt-3 flex items-end justify-between">
-            <input
-              ref={fileRef}
-              type="file"
-              multiple
-              className="hidden"
-              onChange={addFiles}
-              aria-hidden="true"
-              tabIndex={-1}
-            />
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              aria-label="Add attachment"
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-white active:scale-90"
-            >
-              <Plus className="h-4 w-4" aria-hidden="true" />
-            </button>
+            {allowFiles && (
+              <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  multiple
+                  className="hidden"
+                  onChange={addFiles}
+                  aria-hidden="true"
+                  tabIndex={-1}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  aria-label="Add attachment"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-white active:scale-90"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </>
+            )}
 
             <button
               type="button"
               onClick={submit}
               aria-label="Send"
-              className="grid h-9 w-9 place-items-center rounded-full border border-primary/40 bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_rgba(168,107,240,.9)] transition-transform hover:scale-95 active:scale-90"
+              className="ml-auto grid h-9 w-9 place-items-center rounded-full border border-primary/40 bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_rgba(168,107,240,.9)] transition-transform hover:scale-95 active:scale-90"
             >
               <ArrowUp className="h-4 w-4" aria-hidden="true" />
             </button>

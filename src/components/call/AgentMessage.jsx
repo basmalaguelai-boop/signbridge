@@ -8,7 +8,7 @@ const MARKDOWN = {
   strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
 };
 
-export default function AgentMessage({ message }) {
+export default function AgentMessage({ message, runningLabel = "reading the captions…" }) {
   const isUser = message.role === "user";
   const running = (message.tool_calls || []).some(
     (call) => !["completed", "success", "failed", "error"].includes(call.status),
@@ -34,7 +34,7 @@ export default function AgentMessage({ message }) {
           )
         )}
         {running && (
-          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-sign">reading the captions…</p>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-sign">{runningLabel}</p>
         )}
       </div>
     </div>

@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import VideoTile from "@/components/call/VideoTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
+import SignTakeCoach from "@/components/coach/SignTakeCoach";
 import RoomShare from "@/components/call/RoomShare";
 import RoleChoice from "@/components/call/RoleChoice";
 import SpeakPanel from "@/components/call/SpeakPanel";
@@ -272,6 +273,8 @@ export default function CallExperience({ initialCode = "" }) {
         />
 
         <CaptionAssistant roomCode={code} lines={captions} />
+
+        <SignTakeCoach roomCode={code} />
 
         {role === "deaf" && (
           <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
