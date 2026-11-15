@@ -15,7 +15,7 @@ export default function Layout() {
         <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center gap-3">
             <SignBridgeMark className="h-9 w-9" />
-            <span className="font-heading text-[17px] font-semibold tracking-tight text-white">
+            <span className="font-heading text-[17px] font-semibold tracking-tight text-foreground">
               Sign<span className="text-primary">Bridge</span>
             </span>
           </Link>
@@ -25,8 +25,8 @@ export default function Layout() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-white"
-                activeProps={{ className: "rounded-full px-3 py-2 text-sm font-medium bg-white/[0.07] text-white" }}
+                className="rounded-full px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                activeProps={{ className: "rounded-full px-3 py-2 text-sm font-medium bg-secondary text-foreground" }}
                 activeOptions={{ exact: item.to === "/" }}
               >
                 {item.label}

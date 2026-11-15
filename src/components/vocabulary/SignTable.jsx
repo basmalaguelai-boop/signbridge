@@ -18,7 +18,7 @@ export default function SignTable({ labels = [], takesByLabel = {}, accuracyByLa
 
           return (
             <li key={label} className="grid grid-cols-[1fr_auto] gap-2 px-5 py-3.5 sm:grid-cols-[1.4fr_1fr_1fr] sm:items-center sm:gap-4">
-              <span className="font-mono text-sm tracking-[0.1em] text-white">{label}</span>
+              <span className="font-mono text-sm tracking-[0.1em] text-foreground">{label}</span>
 
               <span className="text-xs sm:text-sm">
                 {learnedLabels.includes(label) ? (
@@ -28,7 +28,7 @@ export default function SignTable({ labels = [], takesByLabel = {}, accuracyByLa
                 ) : accuracy == null ? (
                   <span className="text-muted-foreground">Not measured</span>
                 ) : (
-                  <span className="font-mono text-white">{Math.round(accuracy * 100)}%</span>
+                  <span className="font-mono text-foreground">{Math.round(accuracy * 100)}%</span>
                 )}
               </span>
 

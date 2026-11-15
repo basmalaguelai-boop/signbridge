@@ -44,34 +44,34 @@ function AboutPage() {
     <div className="mx-auto w-full max-w-[880px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <header>
         <p className="eyebrow">About</p>
-        <h1 className="mt-3 text-3xl font-semibold leading-tight text-white sm:text-[40px]">
+        <h1 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[40px]">
           What SignBridge does, and what it does not.
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-          SignBridge is a competition prototype from a high-school team, in the AI + Health track. It exists because a
+          SignBridge is a competition prototype from a high-school team, in the AI + Languages track. It exists because a
           deaf student on a video call usually gets one half of the conversation. It is not a sign language interpreter
           and it does not replace a qualified interpreter — for anything that matters, book a real one.
         </p>
       </header>
 
-      <section className="mt-8 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-5">
-        <h2 className="text-sm font-semibold text-amber-200">Three limits, repeated on purpose</h2>
+      <section className="mt-8 rounded-2xl border border-sign/40 bg-sign/10 p-5">
+        <h2 className="text-sm font-semibold text-sign">Three limits, repeated on purpose</h2>
         <ul className="mt-3 space-y-2">
           {LIMITS.map((limit) => (
-            <li key={limit} className="flex gap-2.5 text-sm leading-relaxed text-amber-100/90">
-              <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-amber-300" />
+            <li key={limit} className="flex gap-2.5 text-sm leading-relaxed text-foreground/80">
+              <span aria-hidden="true" className="mt-2 h-1 w-1 shrink-0 rounded-full bg-sign" />
               {limit}
             </li>
           ))}
         </ul>
-        <p className="mt-4 border-t border-amber-400/20 pt-3 text-sm leading-relaxed text-amber-100/80">
+        <p className="mt-4 border-t border-sign/30 pt-3 text-sm leading-relaxed text-foreground/70">
           No deaf person has tested this build yet. What you see is our design intent, not a validated accessibility
           product.
         </p>
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-white">The problem</h2>
+        <h2 className="text-xl font-semibold text-foreground">The problem</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
           Auto-captions transcribe the hearing side of a call, so the deaf student can read what was said. Their own
           reply has to be typed into a chat box, which is slow, drops their face and hands out of the conversation, and
@@ -81,11 +81,11 @@ function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-white">How the AI works</h2>
+        <h2 className="text-xl font-semibold text-foreground">How the AI works</h2>
         <div className="mt-4 space-y-3">
           {STEPS.map((step) => (
             <article key={step.title} className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="text-sm font-semibold text-white">{step.title}</h3>
+              <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
             </article>
           ))}
@@ -93,7 +93,7 @@ function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-white">Where it fails</h2>
+        <h2 className="text-xl font-semibold text-foreground">Where it fails</h2>
         <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-muted-foreground">
           <li>• The bundled model is a starter: its weights come from hand-authored hand shapes, not from recordings. It shows the pipeline works; it is not accurate, and no accuracy is claimed for it.</li>
           <li>• Signs that differ by movement or by where the hand sits on the body collapse together in 84 numbers of hand position alone. ME and YOU differ by little more than tilt.</li>
@@ -104,7 +104,7 @@ function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-white">What we store, and what we never store</h2>
+        <h2 className="text-xl font-semibold text-foreground">What we store, and what we never store</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
           No personal data is collected and no account is needed to join a call. Video and audio are never recorded:
           they travel directly between the two browsers. What we keep is text — the call room's signalling data, the
@@ -114,26 +114,26 @@ function AboutPage() {
       </section>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-white">Datasets, tools and credits</h2>
+        <h2 className="text-xl font-semibold text-foreground">Datasets, tools and credits</h2>
         <ul className="mt-3 space-y-2.5 text-[15px] leading-relaxed text-muted-foreground">
-          <li>• <span className="text-white">MediaPipe HandLandmarker</span> (Google) for 21 hand landmarks per hand, running on the device.</li>
-          <li>• A public hand-landmark dataset for training the classifier in the notebook; the export replaces <span className="font-mono text-xs text-white">model.json</span>.</li>
-          <li>• <span className="text-white">WebRTC</span> for the peer-to-peer call; signalling goes through the database. No PeerJS in this build.</li>
-          <li>• The browser <span className="text-white">Web Speech API</span> for speech to text.</li>
+          <li>• <span className="text-foreground">MediaPipe HandLandmarker</span> (Google) for 21 hand landmarks per hand, running on the device.</li>
+          <li>• A public hand-landmark dataset for training the classifier in the notebook; the export replaces <span className="font-mono text-xs text-foreground">model.json</span>.</li>
+          <li>• <span className="text-foreground">WebRTC</span> for the peer-to-peer call; signalling goes through the database. No PeerJS in this build.</li>
+          <li>• The browser <span className="text-foreground">Web Speech API</span> for speech to text.</li>
           <li>• Base44 for hosting, the database and the room records.</li>
         </ul>
       </section>
 
       <section className="mt-10 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold text-white">The team</h2>
+        <h2 className="text-sm font-semibold text-foreground">The team</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          A high-school entry for an AI competition, AI + Health track. Two people: one on the browser pipeline, one on
+          A high-school entry for an AI competition, AI + Languages track. Two people: one on the browser pipeline, one on
           the notebook and the data. Names and contact details belong here before submission.
         </p>
       </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold text-white">What the next version needs</h2>
+        <h2 className="text-sm font-semibold text-foreground">What the next version needs</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           A trained model with measured accuracy, enough recordings from Deaf signers to test it honestly, a relay
           server so calls survive strict networks, and — above all — a Deaf person driving the design instead of us

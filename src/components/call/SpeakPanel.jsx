@@ -48,7 +48,7 @@ export default function SpeakPanel({ onSpoken }) {
 
   return (
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="text-sm font-semibold text-white">Your voice</h2>
+      <h2 className="text-sm font-semibold text-foreground">Your voice</h2>
       <p className="mt-1 text-xs text-muted-foreground">you speak, it becomes text for them</p>
 
       <button
@@ -56,8 +56,8 @@ export default function SpeakPanel({ onSpoken }) {
         onClick={toggle}
         className={`mt-4 flex h-24 w-full flex-col items-center justify-center gap-2 rounded-2xl border text-sm font-semibold transition-colors ${
           listening
-            ? "border-sign/60 bg-sign/15 text-white"
-            : "border-border bg-black/25 text-muted-foreground hover:border-sign/50 hover:text-white"
+            ? "border-sign/60 bg-sign/15 text-foreground"
+            : "border-border bg-secondary/60 text-muted-foreground hover:border-sign/50 hover:text-foreground"
         }`}
       >
         {listening ? <MicOff className="h-6 w-6" aria-hidden="true" /> : <Mic className="h-6 w-6" aria-hidden="true" />}
@@ -65,7 +65,7 @@ export default function SpeakPanel({ onSpoken }) {
       </button>
 
       <p className="mt-3 min-h-[20px] text-xs leading-relaxed text-muted-foreground">
-        {partial ? <span className="text-white">hearing: {partial}</span> : "Your words appear in the caption strip above."}
+        {partial ? <span className="text-foreground">hearing: {partial}</span> : "Your words appear in the caption strip above."}
       </p>
 
       <form onSubmit={submit} className="mt-3">
@@ -78,7 +78,7 @@ export default function SpeakPanel({ onSpoken }) {
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             placeholder="Hello, how are you?"
-            className="h-10 w-full rounded-xl border border-border bg-black/30 px-3 text-sm text-white placeholder:text-muted-foreground/60"
+            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60"
           />
           <button
             type="submit"
@@ -91,7 +91,7 @@ export default function SpeakPanel({ onSpoken }) {
         </div>
       </form>
 
-      {notice && <p className="mt-3 text-xs leading-relaxed text-amber-300/90">{notice}</p>}
+      {notice && <p className="mt-3 text-xs leading-relaxed text-sign">{notice}</p>}
     </section>
   );
 }

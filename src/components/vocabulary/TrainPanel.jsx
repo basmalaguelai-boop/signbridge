@@ -50,7 +50,7 @@ export default function TrainPanel({ model, learned, onTrained }) {
     <section className="rounded-3xl border border-sign/30 bg-sign/[0.06] p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-xl">
-          <h2 className="flex items-center gap-2 text-sm font-semibold text-white">
+          <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Sparkles className="h-4 w-4 text-sign" aria-hidden="true" />
             Train the model here
           </h2>
@@ -74,7 +74,7 @@ export default function TrainPanel({ model, learned, onTrained }) {
             <button
               type="button"
               onClick={forget}
-              className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-muted-foreground hover:text-white"
+              className="flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-muted-foreground hover:text-foreground"
             >
               <Trash2 className="h-4 w-4" aria-hidden="true" />
               Forget
@@ -97,7 +97,7 @@ export default function TrainPanel({ model, learned, onTrained }) {
         </div>
       )}
 
-      {message && <p className="mt-3 text-sm leading-relaxed text-white">{message}</p>}
+      {message && <p className="mt-3 text-sm leading-relaxed text-foreground">{message}</p>}
     </section>
   );
 }

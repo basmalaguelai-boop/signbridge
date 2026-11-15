@@ -118,7 +118,7 @@ export default function CaptionChat({ roomCode, lines }) {
     <div className="flex max-h-[62vh] flex-col">
       <div className="min-h-[180px] flex-1 space-y-3 overflow-y-auto px-5 py-4">
         {messages.length === 0 && (
-          <p className="rounded-2xl bg-white/[0.04] px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
+          <p className="rounded-2xl bg-secondary/50 px-3.5 py-3 text-sm leading-relaxed text-muted-foreground">
             The captions of a call are rough on purpose, one word at a time. Ask me what a line means, or have the
             recent lines rewritten as clear sentences.
           </p>
@@ -135,7 +135,7 @@ export default function CaptionChat({ roomCode, lines }) {
           </div>
         )}
 
-        {error && <p className="text-xs leading-relaxed text-amber-300/90">{error}</p>}
+        {error && <p className="text-xs leading-relaxed text-sign">{error}</p>}
         <div ref={endRef} />
       </div>
 
@@ -147,7 +147,7 @@ export default function CaptionChat({ roomCode, lines }) {
               type="button"
               onClick={() => send({ text: item.ask, files: [] })}
               disabled={!conversation || busy}
-              className="rounded-full border border-border bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-white disabled:opacity-50"
+              className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
             >
               {item.label}
             </button>

@@ -85,7 +85,7 @@ function VocabularyPage() {
     <div className="mx-auto w-full max-w-[1000px] px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
       <header>
         <p className="eyebrow">Vocabulary</p>
-        <h1 className="mt-3 text-3xl font-semibold leading-tight text-white sm:text-[40px]">
+        <h1 className="mt-3 text-3xl font-semibold leading-tight text-foreground sm:text-[40px]">
           {labels.length || 13} signs the camera reads, the whole alphabet, and {SIGN_COUNT} words Nour signs.
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
@@ -95,16 +95,16 @@ function VocabularyPage() {
         </p>
       </header>
 
-      <div className="mt-6 rounded-2xl border border-amber-400/30 bg-amber-400/[0.06] p-4 text-sm leading-relaxed text-amber-100/90">
+      <div className="mt-6 rounded-2xl border border-sign/40 bg-sign/10 p-4 text-sm leading-relaxed text-foreground/80">
         The model shipped with this build is a starter: its weights come from hand-authored hand shapes, not from
         recordings. So there is no held-out accuracy to show yet, and the starter rows read “not measured”. Two ways to
         fix that: replace
-        <span className="font-mono text-xs text-white"> model.json </span>
+        <span className="font-mono text-xs text-foreground"> model.json </span>
         with the notebook export, or record words below and train them on this device.
       </div>
 
       {modelError && (
-        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-white">
+        <p className="mt-4 rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-foreground">
           {modelError}
         </p>
       )}
@@ -119,7 +119,7 @@ function VocabularyPage() {
       </div>
 
       <section className="mt-6 rounded-2xl border border-border bg-card p-5">
-        <h2 className="text-sm font-semibold text-white">The alphabet, read in “Spell A–Z” mode</h2>
+        <h2 className="text-sm font-semibold text-foreground">The alphabet, read in “Spell A–Z” mode</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
           {SIGN_COUNT} everyday words are signed as whole signs by Nour, and everything outside that list is spelled
           letter by letter. On the camera side the same letters are read one at a time, so any word can be written —
@@ -129,7 +129,7 @@ function VocabularyPage() {
           {LETTERS.map((letter) => (
             <li
               key={letter}
-              className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-white/[0.03] font-mono text-xs text-white"
+              className="grid h-8 w-8 place-items-center rounded-lg border border-border bg-secondary/60 font-mono text-xs text-foreground"
             >
               {letter}
             </li>
@@ -143,14 +143,14 @@ function VocabularyPage() {
 
       {untrained.length > 0 && (
         <section className="mt-6">
-          <h2 className="text-sm font-semibold text-white">Recorded, not trained yet</h2>
+          <h2 className="text-sm font-semibold text-foreground">Recorded, not trained yet</h2>
           <ul className="mt-3 space-y-2">
             {untrained.map((label) => (
               <li
                 key={label}
                 className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm"
               >
-                <span className="font-mono tracking-[0.1em] text-white">{label}</span>
+                <span className="font-mono tracking-[0.1em] text-foreground">{label}</span>
                 <span className="text-xs text-muted-foreground">
                   {takesByLabel[label]} take{takesByLabel[label] === 1 ? "" : "s"} · waiting for a retrain
                 </span>
@@ -167,7 +167,7 @@ function VocabularyPage() {
           <AddSignRecorder ownerEmail={user?.email} onSaved={() => setRefreshKey((key) => key + 1)} />
         ) : (
           <section className="rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-sm font-semibold text-white">Add a sign</h2>
+            <h2 className="text-sm font-semibold text-foreground">Add a sign</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
               Recording takes belongs to a person, so it needs an account. Joining a call never does.
             </p>

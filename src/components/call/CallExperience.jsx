@@ -201,7 +201,7 @@ export default function CallExperience({ initialCode = "" }) {
             type="button"
             onClick={startCamera}
             disabled={Boolean(localStream) || busy}
-            className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-white disabled:opacity-50"
+            className="flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-foreground disabled:opacity-50"
           >
             <Camera className="h-4 w-4" aria-hidden="true" />
             Start camera
@@ -219,7 +219,7 @@ export default function CallExperience({ initialCode = "" }) {
             <button
               type="button"
               onClick={endCall}
-              className="flex h-10 items-center gap-2 rounded-xl border border-destructive/50 bg-destructive/15 px-3 text-sm font-semibold text-white"
+              className="flex h-10 items-center gap-2 rounded-xl border border-destructive/50 bg-destructive/15 px-3 text-sm font-semibold text-foreground"
             >
               <PhoneOff className="h-4 w-4" aria-hidden="true" />
               End call
@@ -233,7 +233,7 @@ export default function CallExperience({ initialCode = "" }) {
             <button
               type="button"
               onClick={() => chooseRole(null)}
-              className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-white"
+              className="flex h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <Repeat className="h-3.5 w-3.5" aria-hidden="true" />
               {role === "hearing" ? "I speak" : "I sign"} · change
@@ -242,7 +242,7 @@ export default function CallExperience({ initialCode = "" }) {
         </div>
 
         {error && (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-white">
+          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm leading-relaxed text-foreground">
             {error}
           </p>
         )}
@@ -288,19 +288,19 @@ export default function CallExperience({ initialCode = "" }) {
           <RoomShare code={code} />
         ) : (
           <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <h2 className="text-sm font-semibold text-white">Join with a code</h2>
+            <h2 className="text-sm font-semibold text-foreground">Join with a code</h2>
             <form onSubmit={submitJoin} className="mt-3 flex gap-2">
               <input
                 aria-label="Room code"
                 value={joinCode}
                 onChange={(event) => setJoinCode(event.target.value.toUpperCase().slice(0, 6))}
                 placeholder="ABC123"
-                className="h-10 w-full rounded-xl border border-border bg-black/30 px-3 font-mono text-sm uppercase tracking-[0.2em] text-white placeholder:text-muted-foreground/60"
+                className="h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm uppercase tracking-[0.2em] text-foreground placeholder:text-muted-foreground/60"
               />
               <button
                 type="submit"
                 disabled={busy}
-                className="h-10 shrink-0 rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-white disabled:opacity-50"
+                className="h-10 shrink-0 rounded-xl border border-border bg-secondary/60 px-3 text-sm font-semibold text-foreground disabled:opacity-50"
               >
                 Join
               </button>

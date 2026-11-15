@@ -15,7 +15,7 @@ export default function VideoTile({
   return (
     <div
       className={cn(
-        "relative aspect-video w-full overflow-hidden rounded-3xl border border-border bg-[#100b18]",
+        "relative aspect-video w-full overflow-hidden rounded-3xl border border-border bg-[#2e1b12]",
         className,
       )}
     >
@@ -33,9 +33,9 @@ export default function VideoTile({
       {!hasVideo && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-full border border-border bg-white/[0.03]">
-            <VideoOff className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+            <VideoOff className="h-5 w-5 text-white/60" aria-hidden="true" />
           </span>
-          <p className="max-w-[22ch] text-sm leading-relaxed text-muted-foreground">{hint}</p>
+          <p className="max-w-[22ch] text-sm leading-relaxed text-white/70">{hint}</p>
         </div>
       )}
 
@@ -44,11 +44,11 @@ export default function VideoTile({
           {label}
         </span>
         {statusLabel && (
-          <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur">
+          <span className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/65 px-2.5 py-1 text-[11px] font-medium text-white/80 backdrop-blur">
             <span
               className={cn(
                 "h-1.5 w-1.5 rounded-full",
-                statusLabel === "Live" ? "bg-sign" : "bg-muted-foreground",
+                statusLabel === "Live" ? "bg-sign" : "bg-white/50",
               )}
             />
             {statusLabel}

@@ -19,7 +19,7 @@ function JoinPage() {
       <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8">
         <header>
           <p className="eyebrow">Room {code}</p>
-          <h1 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Joining the call</h1>
+          <h1 className="mt-2 text-2xl font-semibold text-foreground sm:text-3xl">Joining the call</h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted-foreground">
             Allow camera and microphone when the browser asks. No account is needed to join.
           </p>

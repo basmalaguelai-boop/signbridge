@@ -107,7 +107,7 @@ const SOURCES = [
 function Panel({ id, title, children }) {
   return (
     <section id={id} className="panel p-6 sm:p-8">
-      <h2 className="font-heading text-xl font-semibold text-white sm:text-2xl">{title}</h2>
+      <h2 className="font-heading text-xl font-semibold text-foreground sm:text-2xl">{title}</h2>
       <div className="mt-4 space-y-3">{children}</div>
     </section>
   );
@@ -118,7 +118,7 @@ function SubmissionPage() {
     <div className="mx-auto w-full max-w-[900px] px-4 py-10 sm:px-6 lg:px-8">
       <header>
         <p className="eyebrow">Veritas AI International High School Hackathon 2026</p>
-        <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+        <h1 className="mt-3 font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           SignBridge
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
@@ -128,11 +128,11 @@ function SubmissionPage() {
         <dl className="mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-border bg-card px-4 py-3">
             <dt className="eyebrow">Track</dt>
-            <dd className="mt-1 text-sm font-semibold text-white">AI + Languages</dd>
+            <dd className="mt-1 text-sm font-semibold text-foreground">AI + Languages</dd>
           </div>
           <div className="rounded-2xl border border-border bg-card px-4 py-3">
             <dt className="eyebrow">Made with</dt>
-            <dd className="mt-1 text-sm font-semibold text-white">MediaPipe, Web Speech, Base44</dd>
+            <dd className="mt-1 text-sm font-semibold text-foreground">MediaPipe, Web Speech, Base44</dd>
           </div>
           <div className="rounded-2xl border border-border bg-card px-4 py-3">
             <dt className="eyebrow">Team</dt>
@@ -170,8 +170,8 @@ function SubmissionPage() {
         <Panel id="sources" title="Sources and credits">
           <ul className="space-y-3">
             {SOURCES.map((source) => (
-              <li key={source.name} className="rounded-xl border border-border/70 bg-black/20 px-4 py-3">
-                <p className="text-sm font-semibold text-white">{source.name}</p>
+              <li key={source.name} className="rounded-xl border border-border/70 bg-secondary/40 px-4 py-3">
+                <p className="text-sm font-semibold text-foreground">{source.name}</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{source.what}</p>
                 {source.url && (
                   <a
@@ -191,11 +191,11 @@ function SubmissionPage() {
 
       <p className="mt-8 text-xs leading-relaxed text-muted-foreground">
         SignBridge is a prototype, not an interpreter. The working app is the code in this project:{" "}
-        <Link to="/" className="text-white underline decoration-border underline-offset-2">
+        <Link to="/" className="text-foreground underline decoration-border underline-offset-2">
           open the call screen
         </Link>{" "}
         or{" "}
-        <Link to="/vocabulary" className="text-white underline decoration-border underline-offset-2">
+        <Link to="/vocabulary" className="text-foreground underline decoration-border underline-offset-2">
           see the vocabulary
         </Link>
         .

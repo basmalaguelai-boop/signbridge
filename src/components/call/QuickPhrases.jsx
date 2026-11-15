@@ -15,8 +15,8 @@ export default function QuickPhrases({ onSay }) {
             onClick={() => setGroupId(item.id)}
             className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
               item.id === group.id
-                ? "border-sign/60 bg-sign/15 text-white"
-                : "border-border bg-white/[0.03] text-muted-foreground hover:text-white"
+                ? "border-sign/60 bg-sign/15 text-foreground"
+                : "border-border bg-secondary/60 text-muted-foreground hover:text-foreground"
             }`}
           >
             {item.label}
@@ -30,7 +30,7 @@ export default function QuickPhrases({ onSay }) {
             key={phrase}
             type="button"
             onClick={() => onSay(phrase)}
-            className="rounded-lg border border-border bg-black/25 px-2.5 py-1.5 text-left text-xs text-white transition-colors hover:border-sign/50 hover:bg-sign/10"
+            className="rounded-lg border border-border bg-secondary/60 px-2.5 py-1.5 text-left text-xs text-foreground transition-colors hover:border-sign/50 hover:bg-sign/10"
           >
             {phrase}
           </button>

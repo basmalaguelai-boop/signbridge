@@ -5,7 +5,7 @@ const MARKDOWN = {
   p: ({ children }) => <p className="m-0">{children}</p>,
   ul: ({ children }) => <ul className="m-0 list-disc space-y-1 pl-4">{children}</ul>,
   ol: ({ children }) => <ol className="m-0 list-decimal space-y-1 pl-4">{children}</ol>,
-  strong: ({ children }) => <strong className="font-semibold text-white">{children}</strong>,
+  strong: ({ children }) => <strong className="font-semibold text-foreground">{children}</strong>,
 };
 
 export default function AgentMessage({ message, runningLabel = "reading the captions…" }) {
@@ -21,7 +21,7 @@ export default function AgentMessage({ message, runningLabel = "reading the capt
       <div
         className={cn(
           "max-w-[88%] space-y-2 rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
-          isUser ? "bg-primary/20 text-white" : "bg-white/[0.05] text-foreground",
+          isUser ? "bg-primary/20 text-foreground" : "bg-secondary/60 text-foreground",
         )}
       >
         {isUser ? (

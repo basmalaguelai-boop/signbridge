@@ -78,7 +78,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
     <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-sm font-semibold text-white">Speech to sign</h2>
+          <h2 className="text-sm font-semibold text-foreground">Speech to sign</h2>
           <p className="mt-1 text-xs text-muted-foreground">what is heard on this call, signed by Nour</p>
         </div>
         <button
@@ -86,8 +86,8 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
           onClick={toggleListening}
           className={`flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors ${
             listening
-              ? "border-sign/60 bg-sign/15 text-white"
-              : "border-border bg-white/[0.03] text-muted-foreground hover:text-white"
+              ? "border-sign/60 bg-sign/15 text-foreground"
+              : "border-border bg-secondary/60 text-muted-foreground hover:text-foreground"
           }`}
         >
           {listening ? <MicOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -125,7 +125,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
           <label htmlFor="sign-speed" className="text-xs font-medium text-muted-foreground">
             Signing speed
           </label>
-          <span className="font-mono text-xs text-white">{speed.toFixed(2)}×</span>
+          <span className="font-mono text-xs text-foreground">{speed.toFixed(2)}×</span>
         </div>
         <input
           id="sign-speed"
@@ -135,7 +135,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
           step="0.25"
           value={speed}
           onChange={(event) => setSpeed(Number(event.target.value))}
-          className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[#f5a623]"
+          className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#f5a623]"
         />
         <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground/70">
           <span>0.5×</span>
@@ -153,7 +153,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             placeholder="Hello, how are you?"
-            className="h-10 w-full rounded-xl border border-border bg-black/30 px-3 text-sm text-white placeholder:text-muted-foreground/60"
+            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60"
           />
           <button
             type="submit"
@@ -165,7 +165,7 @@ export default function SpeechToSignPanel({ onCaption, incoming }) {
         </div>
       </form>
 
-      {notice && <p className="mt-3 text-xs leading-relaxed text-amber-300/90">{notice}</p>}
+      {notice && <p className="mt-3 text-xs leading-relaxed text-sign">{notice}</p>}
     </section>
   );
 }

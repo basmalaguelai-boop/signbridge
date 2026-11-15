@@ -70,14 +70,14 @@ export default function CaptionPromptBar({
           {files.map((file, index) => (
             <span
               key={`${file.name}-${index}`}
-              className="flex items-center gap-1.5 rounded-full bg-white/[0.07] py-1 pl-3 pr-1 text-xs text-white"
+              className="flex items-center gap-1.5 rounded-full bg-secondary py-1 pl-3 pr-1 text-xs text-foreground"
             >
               <span className="max-w-[160px] truncate">{file.name}</span>
               <button
                 type="button"
                 aria-label={`Remove ${file.name}`}
                 onClick={() => setFiles((previous) => previous.filter((_, i) => i !== index))}
-                className="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-muted-foreground transition-colors hover:text-white"
+                className="grid h-5 w-5 place-items-center rounded-full bg-white/10 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
               </button>
@@ -87,7 +87,7 @@ export default function CaptionPromptBar({
       )}
 
       <div className="rounded-[26px] bg-gradient-to-br from-primary/70 via-border to-sign/50 p-px">
-        <div className="rounded-[25px] bg-black/35 px-4 pb-3 pt-3.5 backdrop-blur-sm">
+        <div className="rounded-[25px] bg-secondary/60 px-4 pb-3 pt-3.5 backdrop-blur-sm">
           <textarea
             ref={areaRef}
             rows={1}
@@ -103,7 +103,7 @@ export default function CaptionPromptBar({
               }
             }}
             placeholder={focused ? "" : typed}
-            className="w-full resize-none border-0 bg-transparent p-0 text-sm leading-relaxed text-white outline-none placeholder:text-muted-foreground/60"
+            className="w-full resize-none border-0 bg-transparent p-0 text-sm leading-relaxed text-foreground outline-none placeholder:text-muted-foreground/60"
           />
 
           <div className="mt-3 flex items-end justify-between">
@@ -122,7 +122,7 @@ export default function CaptionPromptBar({
                   type="button"
                   onClick={() => fileRef.current?.click()}
                   aria-label="Add attachment"
-                  className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-white active:scale-90"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:text-foreground active:scale-90"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                 </button>

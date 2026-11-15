@@ -120,13 +120,13 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5">
-      <h2 className="text-sm font-semibold text-white">Add a sign</h2>
+      <h2 className="text-sm font-semibold text-foreground">Add a sign</h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
         {TAKES} takes of 2 seconds each. Only the 21 landmark points per hand are stored — never video.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-[#100b18]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-[#2e1b12]">
           <video
             ref={videoRef}
             autoPlay
@@ -135,7 +135,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
             className={`h-full w-full -scale-x-100 object-cover ${stage === "idle" ? "invisible" : ""}`}
           />
           {stage === "idle" && (
-            <div className="absolute inset-0 grid place-items-center px-6 text-center text-xs text-muted-foreground">
+            <div className="absolute inset-0 grid place-items-center px-6 text-center text-xs text-white/60">
               Your camera preview appears here.
             </div>
           )}
@@ -157,7 +157,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
             onChange={(event) => setLabel(event.target.value.toUpperCase().slice(0, 18))}
             placeholder="HUNGRY"
             disabled={busy}
-            className="mt-2 h-10 w-full rounded-xl border border-border bg-black/30 px-3 font-mono text-sm tracking-[0.14em] text-white placeholder:text-muted-foreground/50 disabled:opacity-60"
+            className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm tracking-[0.14em] text-foreground placeholder:text-muted-foreground/50 disabled:opacity-60"
           />
 
           <div className="mt-3 flex flex-wrap gap-2">
@@ -165,7 +165,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
               <button
                 type="button"
                 onClick={startCamera}
-                className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-white"
+                className="flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/70 px-3 text-sm font-semibold text-foreground"
               >
                 <Camera className="h-4 w-4" aria-hidden="true" />
                 Start camera
@@ -188,7 +188,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
                 onClick={() => {
                   cancelledRef.current = true;
                 }}
-                className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-white"
+                className="flex h-10 items-center gap-2 rounded-xl border border-border bg-secondary/70 px-3 text-sm font-semibold text-foreground"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 Stop
@@ -199,7 +199,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
               <button
                 type="button"
                 onClick={reset}
-                className="flex h-10 items-center rounded-xl border border-border bg-white/[0.03] px-3 text-sm font-semibold text-white"
+                className="flex h-10 items-center rounded-xl border border-border bg-secondary/70 px-3 text-sm font-semibold text-foreground"
               >
                 Another sign
               </button>
@@ -211,9 +211,9 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
             {stage === "recording" ? " — repeat the sign naturally, one hand visible." : ""}
           </p>
 
-          {message && <p className="mt-2 text-xs leading-relaxed text-white">{message}</p>}
+          {message && <p className="mt-2 text-xs leading-relaxed text-foreground">{message}</p>}
 
-          <p className="mt-3 rounded-lg border border-amber-400/25 bg-amber-400/[0.06] px-3 py-2 text-xs leading-relaxed text-amber-100/90">
+          <p className="mt-3 rounded-lg border border-sign/40 bg-sign/10 px-3 py-2 text-xs leading-relaxed text-foreground/80">
             Not trained yet: a new sign only works after someone retrains the model in the notebook and replaces
             model.json.
           </p>

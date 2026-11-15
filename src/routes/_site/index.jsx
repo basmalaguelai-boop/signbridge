@@ -39,8 +39,8 @@ function CallPage() {
     <div className="grid-backdrop">
       <div className="mx-auto w-full max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <header className="max-w-3xl">
-          <p className="eyebrow">Two-way sign language call · AI + Health</p>
-          <h1 className="mt-3 text-3xl font-semibold leading-[1.08] text-white sm:text-[44px]">
+          <p className="eyebrow">Two-way sign language call · AI + Languages</p>
+          <h1 className="mt-3 text-3xl font-bold leading-[1.06] tracking-tight text-foreground sm:text-[46px]">
             A call where both sides can read each other.
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
@@ -64,10 +64,10 @@ function CallPage() {
         <section className="mt-10 grid gap-4 sm:grid-cols-3">
           {LIMITS.map(({ icon: Icon, title, body }) => (
             <article key={title} className="rounded-2xl border border-border bg-card p-5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-white/[0.03]">
+              <span className="grid h-9 w-9 place-items-center rounded-xl border border-border bg-secondary/60">
                 <Icon className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               </span>
-              <h2 className="mt-4 text-sm font-semibold text-white">{title}</h2>
+              <h2 className="mt-4 text-sm font-semibold text-foreground">{title}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
             </article>
           ))}
@@ -76,11 +76,11 @@ function CallPage() {
         <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
           <Link
             to="/vocabulary"
-            className="rounded-xl border border-border bg-white/[0.03] px-4 py-2.5 font-semibold text-white"
+            className="rounded-xl border border-border bg-secondary/60 px-4 py-2.5 font-semibold text-foreground"
           >
             See the vocabulary
           </Link>
-          <Link to="/about" className="px-1 py-2.5 font-medium text-muted-foreground underline-offset-4 hover:text-white hover:underline">
+          <Link to="/about" className="px-1 py-2.5 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
             How the AI works, and where it fails
           </Link>
         </div>
