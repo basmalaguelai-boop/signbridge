@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Video } from "lucide-react";
+import { Hand, MessageSquare, Video } from "lucide-react";
 import SignBridgeMark from "@/components/SignBridgeMark";
 
 export const Route = createFileRoute("/_site/")({
@@ -16,12 +17,37 @@ export const Route = createFileRoute("/_site/")({
   component: HomePage,
 });
 
+const MODES = [
+  {
+    id: "deaf",
+    icon: Hand,
+    title: "I sign",
+    body: "The camera reads my hands, and Nour signs what the other person says.",
+  },
+  {
+    id: "hearing",
+    icon: MessageSquare,
+    title: "I speak",
+    body: "My voice becomes captions, and their signs appear as text.",
+  },
+];
+
 function HomePage() {
   const navigate = useNavigate();
+  const [role, setRole] = useState("deaf");
+
+  const startCall = () => {
+    try {
+      window.localStorage.setItem("signbridge.role", role);
+    } catch {
+      /* the address bar still carries the choice */
+    }
+    navigate({ to: "/call", search: { role } });
+  };
 
   return (
     <div className="grid-backdrop min-h-[calc(100vh-64px)]">
-      <div className="mx-auto flex w-full max-w-[720px] flex-col items-center px-4 py-16 text-center sm:px-6 lg:py-24">
+      <div className="mx-auto flex w-full max-w-[720px] flex-col items-center px-4 py-14 text-center sm:px-6 lg:py-20">
         <SignBridgeMark className="h-14 w-14" />
 
         <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-[64px]">
@@ -34,10 +60,40 @@ function HomePage() {
           Your hands become text, and their speech becomes signs performed by Nour. No installation, no account to join.
         </p>
 
+        <p className="eyebrow mt-9">How do you communicate?</p>
+        <div className="mt-3 grid w-full gap-3 sm:grid-cols-2">
+          {MODES.map(({ id, icon: Icon, title, body }) => {
+            const selected = role === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setRole(id)}
+                aria-pressed={selected}
+                className={`rounded-3xl border p-4 text-left transition-colors sm:p-5 ${
+                  selected
+                    ? "border-primary bg-primary/10"
+                    : "border-border bg-card hover:border-primary/50 hover:bg-primary/5"
+                }`}
+              >
+                <span
+                  className={`grid h-10 w-10 place-items-center rounded-xl ${
+                    selected ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
+                  }`}
+                >
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="mt-3 block font-heading text-base font-bold text-foreground">{title}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{body}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <button
           type="button"
-          onClick={() => navigate({ to: "/call" })}
-          className="mt-8 flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-heading text-base font-bold text-primary-foreground transition-transform hover:-translate-y-0.5"
+          onClick={startCall}
+          className="mt-7 flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-heading text-base font-bold text-primary-foreground transition-transform hover:-translate-y-0.5"
         >
           <Video className="h-5 w-5" aria-hidden="true" />
           Start a call
