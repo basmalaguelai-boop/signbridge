@@ -99,7 +99,7 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
       <p className="mt-2 border-l-2 border-sign/60 pl-3 text-xs leading-relaxed text-muted-foreground">
         {spelling
           ? "Spelling covers every word there is: form the letters one by one and they collect into a word. Letters that look alike are kept apart by a narrow acceptance radius, so an unclear hand shows"
-          : "Every handshape is read: a sign taught on this device is spoken as a whole word, anything else is read letter by letter into a word. A hand that sits between two letters shows"}{" "}
+          : "Every handshape is read as a letter and the letters collect into words. Teach a letter below once and it reads straight away; a hand that sits between two letters shows"}{" "}
         <span className="font-mono text-foreground">{spelling ? "letter?" : "sign?"}</span> instead of a wrong word.
       </p>
     </section>

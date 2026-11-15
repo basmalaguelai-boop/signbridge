@@ -13,6 +13,7 @@ import StageInvite from "@/components/call/StageInvite";
 import RoleChoice from "@/components/call/RoleChoice";
 import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
+import LetterCalibrate from "@/components/call/LetterCalibrate";
 import PeerSignReader from "@/components/call/PeerSignReader";
 import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
@@ -235,7 +236,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     };
   }, [code]);
 
-  const { status: readStatus, readout, error: readError } = useSignRecognition({
+  const { status: readStatus, readout, error: readError, handRef: myHandRef } = useSignRecognition({
     videoRef: selfVideoRef,
     overlayRef: selfOverlayRef,
     active: reading,
@@ -459,6 +460,8 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
               onModeChange={setMode}
             />
           )}
+
+          {role === "deaf" && <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} />}
 
           {role === "deaf" && (
             <SpeechToSignPanel

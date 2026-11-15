@@ -11,6 +11,8 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
   const [readout, setReadout] = useState(EMPTY_READOUT);
   const [error, setError] = useState("");
   const onWordRef = useRef(onWord);
+  // The last hand read off this video, so it can be taught as a letter.
+  const handRef = useRef(null);
 
   useEffect(() => {
     onWordRef.current = onWord;
@@ -70,6 +72,7 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
         }
 
         const { right, left } = splitHands(result);
+        handRef.current = right || left || null;
         drawOverlay(overlayRef?.current, video, [right, left]);
 
         if (!right && !left) {
@@ -124,7 +127,7 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
     };
   }, [active, videoRef, overlayRef, mode]);
 
-  return { status, readout, error };
+  return { status, readout, error, handRef };
 }
 
 function letterOutcome(match) {
