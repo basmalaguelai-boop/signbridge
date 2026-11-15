@@ -1,18 +1,25 @@
 import { useCallback, useEffect, useRef } from "react";
 
-const PAUSE_MS = 1100;
+const PAUSE_MS = 900;
 const REPEAT_MS = 1300;
 
 // Letters come one handshape at a time and a whole sign comes at once. Letters
 // collect into a word; a short pause (or a whole sign) ends it and sends it on.
-export default function useSpellToWords(send) {
+// `onDraft` reports the word as it grows, so it can be shown before it is sent.
+export default function useSpellToWords(send, onDraft) {
   const buffer = useRef("");
   const timer = useRef(null);
   const last = useRef({ token: "", at: 0 });
+  const draftRef = useRef(onDraft);
+
+  useEffect(() => {
+    draftRef.current = onDraft;
+  }, [onDraft]);
 
   const flush = useCallback(() => {
     const word = buffer.current;
     buffer.current = "";
+    draftRef.current?.("");
     if (word) send(word);
   }, [send]);
 
@@ -37,6 +44,7 @@ export default function useSpellToWords(send) {
       }
 
       buffer.current = `${buffer.current}${token}`.slice(0, 24);
+      draftRef.current?.(buffer.current);
       timer.current = setTimeout(flush, PAUSE_MS);
     },
     [flush, send],

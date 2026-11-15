@@ -6,6 +6,7 @@ import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
 import SentenceTranscript from "@/components/call/SentenceTranscript";
+import LiveSpelling from "@/components/call/LiveSpelling";
 import MeetControl from "@/components/call/MeetControl";
 import SigningTile from "@/components/call/SigningTile";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
@@ -70,6 +71,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   const [speed, setSpeed] = useState(1);
   const [copied, setCopied] = useState(false);
   const [inviteUrl, setInviteUrl] = useState("");
+  const [mySpelling, setMySpelling] = useState("");
 
   const myCaptionIds = useRef(new Set());
   const lastIncomingId = useRef(null);
@@ -79,7 +81,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
 
   // Recognised letters collect into words before they leave, so the other side
   // reads "HELLO" instead of "H E L L O".
-  const sendMySign = useSpellToWords((word) => pushCaption(word, "sign"));
+  const sendMySign = useSpellToWords((word) => pushCaption(word, "sign"), setMySpelling);
   const sendTheirSign = useSpellToWords((word) => pushCaption(word, "sign"));
 
   // The side of the call this person is on: the address bar wins, then the
@@ -435,6 +437,8 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           </div>
 
           <SigningTile word={signingWord} speed={speed} onFinished={finishWord} />
+
+          <LiveSpelling letters={mySpelling} />
 
           {lastCaption && (
             <p className="pointer-events-none absolute bottom-3 left-[196px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
