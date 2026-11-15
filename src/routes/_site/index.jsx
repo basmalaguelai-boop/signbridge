@@ -48,10 +48,13 @@ function HomePage() {
       <div className="mx-auto flex w-full max-w-[860px] flex-col items-center px-4 py-12 text-center sm:px-6 lg:py-20">
         <SignBridgeMark className="h-12 w-12" />
 
-        <p className="eyebrow mt-5">Two-way sign language call · AI + Languages</p>
-        <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-[54px]">
+        <p className="eyebrow mt-5">AI + Languages</p>
+        <h1 className="mt-3 text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-[68px]">
           SignBridge
         </h1>
+        <p className="mt-2 font-heading text-lg font-semibold text-primary sm:text-xl">
+          Two-way sign language calls for deaf and hearing people
+        </p>
         <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           A call where both sides can read each other: your hands become text, and their speech becomes signs
           performed by Nour.
