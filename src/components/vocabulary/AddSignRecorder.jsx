@@ -8,6 +8,8 @@ const TAKES = 30;
 const TAKE_MS = 2000;
 const SAMPLE_MS = 100;
 
+const PHRASE_PRESETS = ["HELLO MY NAME IS", "MY NAME IS", "HOW ARE YOU", "THANK YOU", "NICE TO MEET YOU"];
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export default function AddSignRecorder({ ownerEmail, onSaved }) {
@@ -43,9 +45,9 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
   };
 
   const record = async () => {
-    const clean = label.trim().toUpperCase().replace(/[^A-Z ]/g, "");
+    const clean = label.trim().toUpperCase().replace(/[^A-Z ]/g, "").replace(/\s+/g, " ");
     if (!clean) {
-      setMessage("Type the word this sign means first.");
+      setMessage("Type the word or phrase this sign means first.");
       return;
     }
 
@@ -122,7 +124,8 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
     <section className="rounded-2xl border border-border bg-card p-5">
       <h2 className="text-sm font-semibold text-foreground">Add a sign</h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-        {TAKES} takes of 2 seconds each. Only the 21 landmark points per hand are stored — never video.
+        {TAKES} takes of 2 seconds each. Only the 21 landmark points per hand are stored — never video. A whole phrase
+        works too: type it in full, and it arrives on the call as one line.
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -149,16 +152,37 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
 
         <div>
           <label htmlFor="sign-label" className="text-xs font-medium text-muted-foreground">
-            Word for this sign
+            Word or phrase for this sign
           </label>
           <input
             id="sign-label"
             value={label}
-            onChange={(event) => setLabel(event.target.value.toUpperCase().slice(0, 18))}
-            placeholder="HUNGRY"
+            onChange={(event) =>
+              setLabel(
+                event.target.value
+                  .toUpperCase()
+                  .replace(/[^A-Z ]/g, "")
+                  .slice(0, 32),
+              )
+            }
+            placeholder="HELLO MY NAME IS"
             disabled={busy}
             className="mt-2 h-10 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm tracking-[0.14em] text-foreground placeholder:text-muted-foreground/50 disabled:opacity-60"
           />
+
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {PHRASE_PRESETS.map((phrase) => (
+              <button
+                key={phrase}
+                type="button"
+                onClick={() => setLabel(phrase)}
+                disabled={busy}
+                className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 font-mono text-[11px] tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+              >
+                {phrase}
+              </button>
+            ))}
+          </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
             {stage === "idle" ? (
