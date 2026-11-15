@@ -276,6 +276,8 @@ export default function CallExperience({ initialCode = "" }) {
       </div>
 
       <div className="space-y-3">
+        {role === "deaf" && <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />}
+
         {code ? (
           <RoomShare code={code} />
         ) : (
@@ -315,8 +317,6 @@ export default function CallExperience({ initialCode = "" }) {
             onModeChange={setMode}
           />
         )}
-
-        {role === "deaf" && <SpeechToSignPanel onCaption={pushCaption} incoming={incomingSpeech} />}
 
         {role === null && (
           <p className="rounded-2xl border border-dashed border-border px-4 py-6 text-center text-sm leading-relaxed text-muted-foreground">
