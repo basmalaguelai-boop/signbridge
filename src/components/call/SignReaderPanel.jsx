@@ -20,9 +20,11 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
               ? "Held steady, so it joined the word being spelled."
               : "Form one letter at a time, palm to the camera, and hold it."
           : readout.rejected
-            ? "The nearest sign the model knows is too far away, so we refuse to guess."
+            ? "This hand is between two letters, so we refuse to guess one."
             : readout.label
-              ? "Held for 8 of the last 12 frames, so it went straight to the other person."
+              ? readout.origin === "letter"
+                ? "Letters build the word; a short pause sends it on."
+                : "Held steady, so it went straight to the other person."
               : "Hold one hand up, palm or back towards the camera.";
 
   return (
@@ -97,7 +99,7 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
       <p className="mt-2 border-l-2 border-sign/60 pl-3 text-xs leading-relaxed text-muted-foreground">
         {spelling
           ? "Spelling covers every word there is: form the letters one by one and they collect into a word. Letters that look alike are kept apart by a narrow acceptance radius, so an unclear hand shows"
-          : "The classifier is over-confident on signs it has never seen. Distance to the nearest learned sign is what protects us, so an unknown hand shows"}{" "}
+          : "Every handshape is read: a sign taught on this device is spoken as a whole word, anything else is read letter by letter into a word. A hand that sits between two letters shows"}{" "}
         <span className="font-mono text-foreground">{spelling ? "letter?" : "sign?"}</span> instead of a wrong word.
       </p>
     </section>

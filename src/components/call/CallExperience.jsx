@@ -13,11 +13,13 @@ import StageInvite from "@/components/call/StageInvite";
 import RoleChoice from "@/components/call/RoleChoice";
 import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
+import PeerSignReader from "@/components/call/PeerSignReader";
 import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
 import useSignQueue from "@/hooks/useSignQueue";
+import useSpellToWords from "@/hooks/useSpellToWords";
 import { groupCaptions } from "@/lib/captionGroups";
 
 const STATUS_TEXT = {
@@ -72,6 +74,11 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   const primed = useRef(false);
 
   const { current: signingWord, enqueue: enqueueWords, finish: finishWord } = useSignQueue(incomingSpeech);
+
+  // Recognised letters collect into words before they leave, so the other side
+  // reads "HELLO" instead of "H E L L O".
+  const sendMySign = useSpellToWords((word) => pushCaption(word, "sign"));
+  const sendTheirSign = useSpellToWords((word) => pushCaption(word, "sign"));
 
   // The side of the call this person is on: the address bar wins, then the
   // choice remembered on this device.
@@ -138,6 +145,15 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   useEffect(() => {
     if (role !== "deaf" && reading) setReading(false);
   }, [role, reading]);
+
+  // The signing side does not have to hunt for a button: the camera reader comes
+  // up with the camera. Stopping it by hand keeps it stopped.
+  const autoRead = useRef(false);
+  useEffect(() => {
+    if (autoRead.current || role !== "deaf" || !localStream) return;
+    autoRead.current = true;
+    setReading(true);
+  }, [role, localStream]);
 
   const pushCaption = useCallback(
     async (text, source) => {
@@ -233,7 +249,25 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
         setDraft((previous) => `${previous}${word}`.slice(0, 40));
         return;
       }
-      pushCaption(word, "sign");
+      sendMySign(word);
+    },
+  });
+
+  // The hearing side reads the person facing them: the signs on the stage become
+  // text here, on this device, without the other side pressing anything.
+  const {
+    status: peerReadStatus,
+    readout: peerReadout,
+    error: peerReadError,
+  } = useSignRecognition({
+    videoRef: peerVideoRef,
+    active: role === "hearing" && Boolean(remoteStream),
+    mode: "signs",
+    onWord: (word) => {
+      // When the person in front of you is on the signing side, their own device
+      // already sends what they sign — reading it here too would double it.
+      if (peerMode === "deaf") return;
+      sendTheirSign(word);
     },
   });
 
@@ -444,6 +478,15 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             lines={captions}
             emptyText="Captions appear here: your signs on one side, their speech on the other."
           />
+
+          {role === "hearing" && (
+            <PeerSignReader
+              active={Boolean(remoteStream)}
+              status={peerReadStatus}
+              readout={peerReadout}
+              error={peerReadError}
+            />
+          )}
 
           {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 

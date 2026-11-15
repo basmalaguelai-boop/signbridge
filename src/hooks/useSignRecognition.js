@@ -29,8 +29,9 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
     let lastPublish = 0;
     let lastLabel = null;
     const spelling = mode === "spell";
-    // Letters come and go faster than words, so the spelling vote is shorter.
-    const votes = new SignVote(spelling ? { size: 8, needed: 5, cooldownMs: 1100 } : undefined);
+    // A handshape is confirmed over a short window, whether it turns out to be a
+    // learned sign or a letter of a spelled word.
+    const votes = new SignVote({ size: 8, needed: 5, cooldownMs: 1100 });
 
     setStatus("loading");
     setError("");
@@ -81,9 +82,18 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
           return;
         }
 
-        const outcome = spelling
-          ? letterOutcome(matchLetter(right || left))
-          : classify(buildVector(right, left), model);
+        let outcome;
+        if (spelling) {
+          outcome = letterOutcome(matchLetter(right || left));
+        } else {
+          outcome = classify(buildVector(right, left), model);
+          // A hand that is none of the bundled signs may still be a letter: read
+          // it rather than throwing the shape away.
+          if (outcome.rejected) {
+            const spelled = matchLetter(right || left);
+            if (spelled && !spelled.rejected) outcome = letterOutcome(spelled);
+          }
+        }
         const word = votes.push(outcome.label);
 
         if (outcome.label !== lastLabel || now - lastPublish > 220) {
