@@ -1,111 +1,57 @@
-import { useEffect, useMemo, useRef } from "react";
-import drawNour from "@/lib/mascot";
-import { blendFrames, framesForWord } from "@/lib/signPoses";
+import { useEffect, useRef } from "react";
+import lottie from "lottie-web";
+import { buildSignAnimation } from "@/lib/lottieSigns";
 import { cn } from "@/lib/utils";
 
-// How long one pose of a gesture lasts, before the signing-speed slider.
-const FRAME_MS = 360;
-
+// Nour signs with Lottie: the word is turned into Lottie animation data and the
+// player runs it. A new word is a new animation, and the signing-speed slider is
+// the player's own speed, so a gesture always finishes at the pace it started.
 export default function NourMascot({ word = "", speed = 1, onFinished, className = "" }) {
-  const canvasRef = useRef(null);
-  const plan = useMemo(() => framesForWord(word), [word]);
-
-  const planRef = useRef(plan);
-  const wordRef = useRef(word);
-  const speedRef = useRef(speed);
+  const hostRef = useRef(null);
+  const animationRef = useRef(null);
   const onFinishedRef = useRef(onFinished);
 
-  // Position inside the gesture, in frames: 2.5 means halfway from pose 2 to 3.
-  const phaseRef = useRef(0);
-  const finishedRef = useRef(false);
-  const lastRef = useRef(0);
-
-  useEffect(() => {
-    planRef.current = plan;
-  }, [plan]);
-  useEffect(() => {
-    wordRef.current = word;
-  }, [word]);
-  useEffect(() => {
-    speedRef.current = speed;
-  }, [speed]);
   useEffect(() => {
     onFinishedRef.current = onFinished;
   }, [onFinished]);
 
-  // A new word starts its gesture from the first pose.
   useEffect(() => {
-    phaseRef.current = 0;
-    finishedRef.current = false;
+    const host = hostRef.current;
+    if (!host) return undefined;
+
+    const animation = lottie.loadAnimation({
+      container: host,
+      renderer: "svg",
+      loop: false,
+      autoplay: false,
+      animationData: buildSignAnimation(word),
+    });
+
+    animationRef.current = animation;
+    animation.setSpeed(Math.max(0.25, speed));
+
+    if (word) {
+      animation.addEventListener("complete", () => onFinishedRef.current?.());
+      animation.play();
+    } else {
+      animation.goToAndStop(0, true);
+    }
+
+    return () => {
+      animation.destroy();
+      animationRef.current = null;
+    };
+    // `speed` is applied below: changing the pace must not restart the gesture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [word]);
 
-  // One permanent draw loop: the gesture advances with real time and every pose
-  // is blended into the next, so the hands travel instead of snapping.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return undefined;
-
-    let animationFrame = 0;
-
-    const draw = (time) => {
-      animationFrame = requestAnimationFrame(draw);
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-
-      const delta = lastRef.current ? Math.min(80, time - lastRef.current) : 16;
-      lastRef.current = time;
-
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = Math.round(rect.width * dpr);
-      const height = Math.round(rect.height * dpr);
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-      }
-
-      const context = canvas.getContext("2d");
-      if (!context) return;
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const frames = planRef.current.frames;
-      const last = frames.length - 1;
-
-      if (wordRef.current && last > 0) {
-        const hold = FRAME_MS / Math.max(0.25, speedRef.current);
-        phaseRef.current = Math.min(last, phaseRef.current + delta / hold);
-        if (phaseRef.current >= last && !finishedRef.current) {
-          finishedRef.current = true;
-          onFinishedRef.current?.();
-        }
-      } else {
-        phaseRef.current = 0;
-      }
-
-      const index = Math.min(last, Math.floor(phaseRef.current));
-      // Ease in and out of every pose, so the hands settle into a shape and leave
-      // it smoothly instead of sliding at a constant speed.
-      const local = phaseRef.current - index;
-      const eased = local * local * (3 - 2 * local);
-      const frame = blendFrames(frames[index], frames[Math.min(last, index + 1)], eased);
-
-      drawNour(context, rect.width, rect.height, {
-        right: frame.right,
-        left: frame.left,
-        letter: frame.letter,
-        motion: frame.motion,
-        word: wordRef.current,
-        speaking: Boolean(wordRef.current),
-        time,
-      });
-    };
-
-    animationFrame = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(animationFrame);
-  }, []);
+    animationRef.current?.setSpeed(Math.max(0.25, speed));
+  }, [speed]);
 
   return (
-    <canvas
-      ref={canvasRef}
+    <div
+      ref={hostRef}
       role="img"
       aria-label={word ? `Nour's hands sign ${word}` : "Nour's signing hands at rest"}
       className={cn("h-full w-full", className)}
