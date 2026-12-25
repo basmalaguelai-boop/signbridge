@@ -30,12 +30,17 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
     animationRef.current = animation;
     animation.setSpeed(Math.max(0.25, speed));
 
-    if (word) {
-      animation.addEventListener("complete", () => onFinishedRef.current?.());
-      animation.play();
-    } else {
-      animation.goToAndStop(0, true);
-    }
+    // The player only holds a drawable frame once the animation is loaded, so the
+    // first pose — and the first word — wait for that instead of being dropped.
+    const start = () => {
+      if (word) animation.play();
+      else animation.goToAndStop(0, true);
+    };
+    animation.addEventListener("DOMLoaded", start);
+    animation.addEventListener("complete", () => {
+      if (word) onFinishedRef.current?.();
+    });
+    if (animation.isLoaded) start();
 
     return () => {
       animation.destroy();
@@ -54,7 +59,7 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
       ref={hostRef}
       role="img"
       aria-label={word ? `Nour's hands sign ${word}` : "Nour's signing hands at rest"}
-      className={cn("h-full w-full", className)}
+      className={cn("h-full w-full [&>svg]:h-full [&>svg]:w-full", className)}
     />
   );
 }
