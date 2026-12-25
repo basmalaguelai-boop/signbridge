@@ -8,7 +8,7 @@
 // Design box is 360 x 300; lottie-web scales it to the panel and keeps the
 // aspect ratio, exactly like the canvas used to.
 
-import { framesForWord } from "@/lib/signPoses";
+import { framesForWord, makeHand } from "@/lib/signPoses";
 
 const DESIGN_W = 360;
 const DESIGN_H = 300;
@@ -54,7 +54,7 @@ function placement(frame, side) {
   const scale = HAND_SCALE * (1 + ((motion.scale || 1) - 1) * MOTION_SCALE);
 
   return side === "right"
-    ? { x: RIGHT_HAND.x + dx, y: RIGHT_HAND.y + dy, scale, flip: true }
+    ? { x: (frame.left ? RIGHT_HAND.x : DESIGN_W / 2) + dx, y: RIGHT_HAND.y + dy, scale, flip: true }
     : { x: LEFT_HAND.x - dx, y: LEFT_HAND.y + dy, scale, flip: false };
 }
 
@@ -222,7 +222,12 @@ export function buildSignAnimation(word) {
   const cached = cache.get(key);
   if (cached) return cached;
 
-  const { frames } = framesForWord(key);
+  // The idle panel shows two open hands, not a single curled hand off to one side.
+  // Keep these display-only poses separate from the recognition model.
+  const frames = key ? framesForWord(key).frames : [{
+    right: makeHand({ curl: [0.08, 0, 0, 0, 0], spread: 10, tilt: -5 }),
+    left: makeHand({ curl: [0.08, 0, 0, 0, 0], spread: 10, tilt: 5 }),
+  }];
   const layers = [handLayer(frames, "right", 1), handLayer(frames, "left", 2)].filter(Boolean);
 
   const data = {
