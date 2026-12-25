@@ -1,17 +1,28 @@
 import NourMascot from "@/components/sign/NourMascot";
 
-// Nour as a participant: her own small tile at the bottom left of the stage.
+// Nour signs down the left edge of the call stage: hands only, with the word she
+// is signing always visible, so a gesture is readable at a glance.
 export default function SigningTile({ word = "", speed = 1, onFinished }) {
   return (
-    <div className="absolute bottom-3 left-3 w-[180px] overflow-hidden rounded-2xl border border-white/15 bg-[#2a170d] shadow-xl sm:w-[222px]">
-      <div className="h-[150px] sm:h-[186px]">
+    <div className="absolute bottom-3 left-3 z-10 w-[168px] overflow-hidden rounded-2xl border border-white/15 bg-[#2a170d] shadow-[0_20px_44px_-22px_rgba(0,0,0,0.95)] sm:w-[212px]">
+      <div className="flex items-center justify-between gap-2 border-b border-white/10 px-2.5 py-1.5">
+        <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">Nour</span>
+        <span className="flex items-center gap-1.5">
+          <span className={`h-1.5 w-1.5 rounded-full ${word ? "bg-sign" : "bg-white/30"}`} />
+          <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/45">
+            {word ? "signing" : "ready"}
+          </span>
+        </span>
+      </div>
+
+      <div className="h-[142px] sm:h-[178px]">
         <NourMascot word={word} speed={speed} onFinished={onFinished} />
       </div>
-      <div className="flex items-center justify-between gap-2 bg-black/45 px-2 py-1.5">
-        <span className="text-[11px] font-semibold text-white">Nour</span>
-        <span className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-sign">
-          {word ? `signing ${word}` : "ready"}
-        </span>
+
+      <div className="border-t border-white/10 bg-black/30 px-2.5 py-1.5">
+        <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-sign">
+          {word || "waiting for words"}
+        </p>
       </div>
     </div>
   );

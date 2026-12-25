@@ -82,7 +82,11 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
       }
 
       const index = Math.min(last, Math.floor(phaseRef.current));
-      const frame = blendFrames(frames[index], frames[Math.min(last, index + 1)], phaseRef.current - index);
+      // Ease in and out of every pose, so the hands settle into a shape and leave
+      // it smoothly instead of sliding at a constant speed.
+      const local = phaseRef.current - index;
+      const eased = local * local * (3 - 2 * local);
+      const frame = blendFrames(frames[index], frames[Math.min(last, index + 1)], eased);
 
       drawNour(context, rect.width, rect.height, {
         right: frame.right,
