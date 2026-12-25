@@ -103,7 +103,7 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
     <canvas
       ref={canvasRef}
       role="img"
-      aria-label={word ? `Nour signs ${word}` : "Nour, the SignBridge mascot, resting"}
+      aria-label={word ? `Nour's hands sign ${word}` : "Nour's signing hands at rest"}
       className={cn("h-full w-full", className)}
     />
   );
