@@ -127,8 +127,24 @@ function widthProp(values) {
   };
 }
 
+// Every group ends with its own transform. The player reads it while building the
+// layer, and without it the group — and the whole hand — is never drawn.
+// Each group needs its own transform object: the player tracks groups by identity,
+// so one shared instance makes every group after the first render as nothing.
+const groupTransform = () => ({
+  ty: "tr",
+  nm: "Transform",
+  p: { a: 0, k: [0, 0] },
+  a: { a: 0, k: [0, 0] },
+  s: { a: 0, k: [100, 100] },
+  r: { a: 0, k: 0 },
+  o: { a: 0, k: 100 },
+  sk: { a: 0, k: 0 },
+  sa: { a: 0, k: 0 },
+});
+
 function shapeGroup(name, path, style) {
-  return { ty: "gr", nm: name, it: [{ ty: "sh", ks: path }, style] };
+  return { ty: "gr", nm: name, it: [{ ty: "sh", ks: path }, style, groupTransform()] };
 }
 
 function handLayer(frames, side, index) {
