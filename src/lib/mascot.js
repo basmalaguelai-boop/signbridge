@@ -4,10 +4,14 @@
 // from 21 landmark points — never drawn by hand — so the same pose maths that
 // feeds the classifier also performs the gesture. Each frame carries a motion
 // (in design pixels) so signs travel instead of holding still.
+//
+// The look is warm, soft-edged skin rather than a flat outline: shading does the
+// work, so the hands read as a person's hands and not as clip art.
 
-const SKIN = "#ffd7b8";
-const SKIN_DEEP = "#f8c6a1";
-const HAND_EDGE = "#b96f52";
+const SKIN_LIGHT = "#ffe6d2";
+const SKIN_MID = "#f7c9a7";
+const SKIN_DEEP = "#e0a181";
+const SKIN_LINE = "rgba(150, 88, 64, 0.5)";
 
 const DESIGN_W = 360;
 const DESIGN_H = 300;
@@ -33,7 +37,7 @@ const FINGERS = [
 ];
 
 // Widths along one finger: knuckle, middle joint, tip.
-const WIDTHS = { 1: [16, 14, 12], 5: [15, 13, 11], 9: [15, 13, 11], 13: [14, 12, 10], 17: [13, 11, 9] };
+const WIDTHS = { 1: [15, 13, 11], 5: [14, 12.5, 10.5], 9: [14, 12.5, 10.5], 13: [13, 11.5, 9.5], 17: [12, 10.5, 8.5] };
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -45,31 +49,80 @@ function roundRect(context, x, y, width, height, radius) {
   context.closePath();
 }
 
-function strokeChain(context, points, indices, widths, factor) {
+// Light comes from above left, so every hand is shaded the same way.
+function skinGradient(context, points) {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const [px, py] of points) {
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+  }
+  const gradient = context.createLinearGradient(minX, minY, maxX, maxY);
+  gradient.addColorStop(0, SKIN_LIGHT);
+  gradient.addColorStop(0.5, SKIN_MID);
+  gradient.addColorStop(1, SKIN_DEEP);
+  return gradient;
+}
+
+// A closed curve through the points' midpoints: a palm is rounded, never a polygon.
+function smoothPath(context, points) {
+  const total = points.length;
+  const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const start = mid(points[total - 1], points[0]);
+  context.beginPath();
+  context.moveTo(start[0], start[1]);
+  for (let index = 0; index < total; index += 1) {
+    const current = points[index];
+    const next = points[(index + 1) % total];
+    const end = mid(current, next);
+    context.quadraticCurveTo(current[0], current[1], end[0], end[1]);
+  }
+  context.closePath();
+}
+
+// Soft shadow under each hand, so it sits on the stage instead of floating.
+function drawContactShadow(context, x, y, scale) {
+  const shadow = context.createRadialGradient(x, y + scale * 0.34, 2, x, y + scale * 0.34, scale * 0.44);
+  shadow.addColorStop(0, "rgba(20, 8, 30, 0.4)");
+  shadow.addColorStop(1, "rgba(20, 8, 30, 0)");
+  context.save();
+  context.beginPath();
+  context.ellipse(x, y + scale * 0.34, scale * 0.44, scale * 0.16, 0, 0, Math.PI * 2);
+  context.fillStyle = shadow;
+  context.fill();
+  context.restore();
+}
+
+function strokeChain(context, points, indices, widths, factor, gradient) {
   for (let step = 0; step < indices.length - 1; step += 1) {
     const [x1, y1] = points[indices[step]];
     const [x2, y2] = points[indices[step + 1]];
-    const width = widths[step] || widths[widths.length - 1];
+    const width = (widths[step] || widths[widths.length - 1]) * factor;
 
+    // A whisper of shade between two fingers, not a drawn outline.
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
-    context.strokeStyle = HAND_EDGE;
-    context.lineWidth = (width + 6) * factor;
+    context.strokeStyle = "rgba(160, 96, 70, 0.28)";
+    context.lineWidth = width + 3 * factor;
     context.stroke();
 
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
-    context.strokeStyle = SKIN;
-    context.lineWidth = width * factor;
+    context.strokeStyle = gradient;
+    context.lineWidth = width;
     context.stroke();
   }
 }
 
 // A short forearm below the wrist: it stops the hand from floating, without
 // bringing an arm or a body back into the picture.
-function drawForearm(context, points, scale, factor) {
+function drawForearm(context, points, scale, factor, gradient) {
   const [wx, wy] = points[0];
   const [mx, my] = points[9];
   let dx = wx - mx;
@@ -78,95 +131,79 @@ function drawForearm(context, points, scale, factor) {
   dx /= length;
   dy /= length;
 
-  const ex = wx + dx * scale * 0.4;
-  const ey = wy + dy * scale * 0.4;
-  const width = 0.38 * scale;
+  const ex = wx + dx * scale * 0.36;
+  const ey = wy + dy * scale * 0.36;
+  const width = 0.36 * scale;
 
   context.beginPath();
   context.moveTo(wx, wy);
   context.lineTo(ex, ey);
-  context.strokeStyle = HAND_EDGE;
-  context.lineWidth = width + 6 * factor;
+  context.strokeStyle = "rgba(160, 96, 70, 0.22)";
+  context.lineWidth = width + 4 * factor;
   context.stroke();
 
   context.beginPath();
   context.moveTo(wx, wy);
   context.lineTo(ex, ey);
-  context.strokeStyle = SKIN_DEEP;
+  context.strokeStyle = gradient;
   context.lineWidth = width;
   context.stroke();
+}
+
+function drawPalm(context, points, factor, gradient) {
+  const outline = [0, 5, 9, 13, 17].map((index) => points[index]);
+  smoothPath(context, outline);
+  context.fillStyle = gradient;
+  context.fill();
+  context.strokeStyle = SKIN_LINE;
+  context.lineWidth = 1.1 * factor;
+  context.stroke();
+}
+
+// The light catching the pad of the palm.
+function drawPalmLight(context, points, scale) {
+  const [ax, ay] = points[0];
+  const [bx, by] = points[9];
+  const cx = (ax + bx) / 2 - scale * 0.04;
+  const cy = (ay + by) / 2 - scale * 0.05;
+  const light = context.createRadialGradient(cx, cy, 1, cx, cy, scale * 0.22);
+  light.addColorStop(0, "rgba(255, 248, 240, 0.34)");
+  light.addColorStop(1, "rgba(255, 248, 240, 0)");
+  context.beginPath();
+  context.arc(cx, cy, scale * 0.22, 0, Math.PI * 2);
+  context.fillStyle = light;
+  context.fill();
 }
 
 function drawHand(context, landmarks, { x, y, scale, flip, alpha = 1 }) {
   if (!landmarks) return;
   const factor = scale / BASE_HAND_SCALE;
   const points = landmarks.map(([px, py]) => [x + (flip ? -px : px) * scale, y + py * scale]);
+  const gradient = skinGradient(context, points);
 
   context.save();
   context.globalAlpha = alpha;
   context.lineCap = "round";
   context.lineJoin = "round";
 
-  // A soft shadow lifts the hand off the dark stage.
-  context.shadowColor = "rgba(20, 8, 40, 0.4)";
-  context.shadowBlur = 14;
-  context.shadowOffsetY = 6;
-
-  drawForearm(context, points, scale, factor);
+  drawForearm(context, points, scale, factor, gradient);
 
   // Fingers first, palm on top, so the knuckles stay clean.
   for (const finger of FINGERS) {
-    strokeChain(context, points, finger, WIDTHS[finger[0]], factor);
+    strokeChain(context, points, finger, WIDTHS[finger[0]], factor, gradient);
   }
 
-  const palm = [0, 5, 9, 13, 17].map((index) => points[index]);
-  context.beginPath();
-  palm.forEach(([px, py], order) => {
-    if (order === 0) context.moveTo(px, py);
-    else context.lineTo(px, py);
-  });
-  context.closePath();
-  context.fillStyle = SKIN;
-  context.fill();
-  context.strokeStyle = HAND_EDGE;
-  context.lineWidth = 4 * factor;
-  context.stroke();
+  drawPalm(context, points, factor, gradient);
+  drawPalmLight(context, points, scale);
 
-  // Palm highlight: the light falls on the upper half of the hand.
-  context.beginPath();
-  const [ax, ay] = points[0];
-  const [bx, by] = points[9];
-  context.ellipse((ax + bx) / 2, (ay + by) / 2 - 4 * factor, scale * 0.16, scale * 0.12, 0, 0, Math.PI * 2);
-  context.fillStyle = "rgba(255, 240, 226, 0.35)";
-  context.fill();
-
-  context.restore();
-
-  // Nails and knuckle dots: they show exactly where each joint sits.
-  context.save();
-  context.globalAlpha = alpha;
-  for (const finger of FINGERS) {
-    const tip = points[finger[3]];
-    context.beginPath();
-    context.ellipse(tip[0], tip[1], 3.4 * factor, 4.2 * factor, 0, 0, Math.PI * 2);
-    context.fillStyle = "rgba(255, 255, 255, 0.78)";
-    context.fill();
-  }
-  for (const index of [0, 5, 9, 13, 17]) {
-    const [px, py] = points[index];
-    context.beginPath();
-    context.arc(px, py, 1.7 * factor, 0, Math.PI * 2);
-    context.fillStyle = "rgba(231, 154, 118, 0.65)";
-    context.fill();
-  }
   context.restore();
 }
 
 // A warm pool of light behind the hands, so they read on the dark stage.
 function drawGlow(context) {
   const glow = context.createRadialGradient(180, 150, 20, 180, 150, 178);
-  glow.addColorStop(0, "rgba(255, 176, 74, 0.26)");
-  glow.addColorStop(0.55, "rgba(139, 92, 246, 0.16)");
+  glow.addColorStop(0, "rgba(255, 176, 74, 0.22)");
+  glow.addColorStop(0.55, "rgba(139, 92, 246, 0.14)");
   glow.addColorStop(1, "rgba(139, 92, 246, 0)");
   context.beginPath();
   context.arc(180, 150, 178, 0, Math.PI * 2);
@@ -211,6 +248,8 @@ export default function drawNour(context, width, height, state) {
   context.scale(scale, scale);
 
   drawGlow(context);
+  drawContactShadow(context, RIGHT_HAND.x + dx * 0.5, RIGHT_HAND.y, handScale);
+  drawContactShadow(context, LEFT_HAND.x - dx * 0.5, LEFT_HAND.y, handScale);
 
   // A faint echo of where the hands just were: travel reads as movement, not as
   // two poses swapping places.
@@ -220,14 +259,14 @@ export default function drawNour(context, width, height, state) {
       y: RIGHT_HAND.y + dy * 0.42,
       scale: handScale,
       flip: true,
-      alpha: 0.18,
+      alpha: 0.14,
     });
     drawHand(context, left, {
       x: LEFT_HAND.x - dx * 0.42,
       y: LEFT_HAND.y + dy * 0.42,
       scale: handScale,
       flip: false,
-      alpha: 0.18,
+      alpha: 0.14,
     });
   }
 
