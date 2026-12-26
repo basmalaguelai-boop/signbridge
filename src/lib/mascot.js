@@ -8,7 +8,14 @@
 //
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
-import { HAND_SHAPES, blendShape, drawCartoonHand, measureHand, resolveShape } from "@/lib/handShapes";
+import {
+  HAND_SHAPES,
+  blendShape,
+  drawCartoonHand,
+  drawRestingHand,
+  measureHand,
+  resolveShape,
+} from "@/lib/handShapes";
 
 const SKIN = "#e0ad84";
 const SKIN_SHADE = "#bd8a63";
@@ -43,13 +50,14 @@ const SIGN_WRIST = [
   { x: 222, y: 292 },
 ];
 
-// At rest the arms hang at her sides, elbows softly bent, hands turned down and
-// in towards her body — clear of the braids and of the shoes.
+// At rest the arms hang straight down her sides and her hands sit against her
+// thighs, just outside the edge of the hoodie — clear of the braids and of the
+// shoes, and at the same size as a signing hand so the swap happens in place.
 const REST_WRIST = [
-  { x: 130, y: 288 },
-  { x: 230, y: 288 },
+  { x: 128, y: 286 },
+  { x: 232, y: 286 },
 ];
-const REST_TILT = [160, -160];
+const REST_HAND_SCALE = 42;
 
 const MOTION_X = 1.5;
 const MOTION_Y = 1.5;
@@ -70,8 +78,9 @@ function shapeFor(side, landmarks, owner, signing) {
     eased.delete(key);
     return null;
   }
-  // Between signs she holds a relaxed hand, never the open shape a sign needs.
-  const target = signing ? resolveShape(measureHand(landmarks)) : HAND_SHAPES.relaxed;
+  // Between signs the front-facing hand is only a stand-in: at rest it is the
+  // side-view resting hand that is drawn.
+  const target = signing ? resolveShape(measureHand(landmarks)) : HAND_SHAPES.rest;
   const previous = eased.get(key);
   const shape = previous ? blendShape(previous, target, 0.2) : target;
   eased.set(key, shape);
@@ -256,8 +265,8 @@ function drawArms(context, wrists, lift) {
   SHOULDERS.forEach((shoulder, index) => {
     const wrist = wrists[index];
     const elbow = {
-      x: (shoulder.x + wrist.x) / 2 + shoulder.out * mix(9, 30, lift),
-      y: (shoulder.y + wrist.y) / 2 + mix(8, 26, lift),
+      x: (shoulder.x + wrist.x) / 2 + shoulder.out * mix(5, 30, lift),
+      y: (shoulder.y + wrist.y) / 2 + mix(4, 26, lift),
     };
 
     context.beginPath();
@@ -580,7 +589,10 @@ export default function drawNour(context, width, height, state) {
     x: mix(REST_WRIST[side].x, SIGN_WRIST[side].x, lift) + (side === 0 ? dx : -dx),
     y: mix(REST_WRIST[side].y, SIGN_WRIST[side].y, lift) + dy,
   }));
-  const tilts = [REST_TILT[0] * (1 - lift), REST_TILT[1] * (1 - lift)];
+  // The resting hands are a side view; the front-facing signing hands take over
+  // as her arms come up, so the swap is a fade at the same wrist, not a jump.
+  const restAlpha = 1 - Math.min(1, Math.max(0, (lift - 0.25) / 0.25));
+  const signAlpha = 1 - restAlpha;
 
   const rightShape = shapeFor("right", right, id, signing);
   const leftShape = shapeFor("left", left, id, signing);
@@ -591,21 +603,29 @@ export default function drawNour(context, width, height, state) {
   drawHead(context, { blink, mouthOpen, brow, smile });
   if (signing) drawSparkles(context, time);
 
-  if (rightShape) {
-    drawCartoonHand(context, rightShape, {
-      ...wrists[0],
-      scale: handScale,
-      flip: true,
-      rotation: tilts[0],
+  // Her resting hands: palms turned in against her thighs, so we see their sides.
+  if (restAlpha > 0.01) {
+    context.globalAlpha = restAlpha;
+    [0, 1].forEach((side) => {
+      drawRestingHand(context, {
+        ...wrists[side],
+        scale: REST_HAND_SCALE,
+        flip: side === 1,
+      });
     });
+    context.globalAlpha = 1;
   }
-  if (leftShape) {
-    drawCartoonHand(context, leftShape, {
-      ...wrists[1],
-      scale: handScale,
-      flip: false,
-      rotation: tilts[1],
-    });
+
+  // Her signing hands: the front and back of the hand, up in the signing space.
+  if (signAlpha > 0.01) {
+    context.globalAlpha = signAlpha;
+    if (rightShape) {
+      drawCartoonHand(context, rightShape, { ...wrists[0], scale: handScale, flip: true });
+    }
+    if (leftShape) {
+      drawCartoonHand(context, leftShape, { ...wrists[1], scale: handScale, flip: false });
+    }
+    context.globalAlpha = 1;
   }
 
   drawChip(context, letter ? `${word} · ${letter}` : word);
