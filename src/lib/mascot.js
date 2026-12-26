@@ -8,17 +8,17 @@
 const SKIN = "#f8d3b1";
 const SKIN_SHADE = "#e0a481";
 const HAND_EDGE = "#c98c68";
-const HOODIE = "#c4572f";
-const HOODIE_DEEP = "#a54624";
-const HOODIE_LIGHT = "#d76c42";
-const TRIM = "#f2b45e";
+const HOODIE = "#12766f";
+const HOODIE_DEEP = "#0b5a55";
+const HOODIE_LIGHT = "#1b948b";
+const TRIM = "#7fe3d2";
 const HAIR = "#3c2718";
 const HAIR_LIGHT = "#5c3b26";
-const INK = "#2c1a11";
+const INK = "#14202b";
 const EYE = "#fff8ef";
 const IRIS = "#5a3520";
 const CHEEK = "rgba(226, 118, 92, 0.3)";
-const SHOE = "#40291a";
+const SHOE = "#1b2a36";
 
 const DESIGN_W = 360;
 const DESIGN_H = 420;
@@ -90,7 +90,7 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineJoin = "round";
 
   // A soft shadow makes the hand read as in front of the body.
-  context.shadowColor = "rgba(52, 24, 12, 0.3)";
+  context.shadowColor = "rgba(8, 20, 32, 0.32)";
   context.shadowBlur = 10;
   context.shadowOffsetY = 4;
 
@@ -117,7 +117,7 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   const [ax, ay] = points[0];
   const [bx, by] = points[9];
   context.ellipse((ax + bx) / 2, (ay + by) / 2 - 4, scale * 0.16, scale * 0.12, 0, 0, TAU);
-  context.fillStyle = "rgba(255, 242, 227, 0.4)";
+  context.fillStyle = "rgba(236, 248, 252, 0.45)";
   context.fill();
 
   context.restore();
@@ -134,7 +134,7 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
     const [px, py] = points[index];
     context.beginPath();
     context.arc(px, py, 1.4, 0, TAU);
-    context.fillStyle = "rgba(201, 140, 104, 0.4)";
+    context.fillStyle = "rgba(120, 160, 190, 0.35)";
     context.fill();
   }
 }
@@ -142,9 +142,9 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
 // A warm pool of light, so she stands in the same room as the rest of the app.
 function drawGlow(context) {
   const glow = context.createRadialGradient(180, 214, 24, 180, 214, 190);
-  glow.addColorStop(0, "rgba(242, 180, 94, 0.2)");
-  glow.addColorStop(0.58, "rgba(196, 87, 47, 0.12)");
-  glow.addColorStop(1, "rgba(196, 87, 47, 0)");
+  glow.addColorStop(0, "rgba(79, 168, 224, 0.22)");
+  glow.addColorStop(0.58, "rgba(18, 118, 111, 0.14)");
+  glow.addColorStop(1, "rgba(18, 118, 111, 0)");
   context.beginPath();
   context.arc(180, 214, 190, 0, TAU);
   context.fillStyle = glow;
@@ -155,7 +155,7 @@ function drawBody(context) {
   // soft shadow on the floor
   context.beginPath();
   context.ellipse(180, 384, 74, 11, 0, 0, TAU);
-  context.fillStyle = "rgba(43, 26, 17, 0.24)";
+  context.fillStyle = "rgba(8, 20, 32, 0.26)";
   context.fill();
 
   // feet
@@ -209,7 +209,7 @@ function drawBody(context) {
   context.beginPath();
   context.moveTo(150, 330);
   context.quadraticCurveTo(180, 348, 210, 330);
-  context.strokeStyle = "rgba(242, 180, 94, 0.8)";
+  context.strokeStyle = "rgba(127, 227, 210, 0.85)";
   context.lineWidth = 4;
   context.lineCap = "round";
   context.stroke();
@@ -257,7 +257,7 @@ function drawEye(context, x, blink) {
   context.ellipse(x, EYE_Y, 9, 9, 0, 0, TAU);
   context.fillStyle = EYE;
   context.fill();
-  context.strokeStyle = "rgba(60, 39, 24, 0.16)";
+  context.strokeStyle = "rgba(8, 20, 32, 0.16)";
   context.lineWidth = 1.5;
   context.stroke();
 
@@ -278,7 +278,7 @@ function drawEye(context, x, blink) {
 
   // a soft lid, so the eye is held rather than floating
   context.beginPath();
-  context.strokeStyle = "rgba(60, 39, 24, 0.45)";
+  context.strokeStyle = "rgba(8, 20, 32, 0.45)";
   context.lineWidth = 2.2;
   context.lineCap = "round";
   context.moveTo(x - 9, EYE_Y - 5.5);
@@ -315,7 +315,7 @@ function drawHead(context, { blink, mouthOpen }) {
 
   // face
   context.save();
-  context.shadowColor = "rgba(43, 26, 17, 0.22)";
+  context.shadowColor = "rgba(8, 20, 32, 0.24)";
   context.shadowBlur = 16;
   context.shadowOffsetY = 7;
   context.beginPath();
@@ -366,7 +366,7 @@ function drawHead(context, { blink, mouthOpen }) {
   drawEye(context, 203, blink);
 
   // eyebrows: soft arcs, well above the eyes
-  context.strokeStyle = "rgba(60, 39, 24, 0.7)";
+  context.strokeStyle = "rgba(8, 20, 32, 0.7)";
   context.lineWidth = 3;
   context.lineCap = "round";
   [157, 203].forEach((x) => {
@@ -413,7 +413,7 @@ function drawSparkles(context, time) {
     [70, 296, 3.1],
     [300, 320, 4.4],
   ];
-  context.fillStyle = "rgba(255, 200, 120, 0.85)";
+  context.fillStyle = "rgba(127, 227, 210, 0.9)";
   for (const [x, y, phase] of stars) {
     const pulse = 0.6 + 0.4 * Math.sin(time / 420 + phase);
     const radius = 5 * pulse + 1.5;
@@ -441,7 +441,7 @@ function drawChip(context, text) {
 
   context.beginPath();
   roundRect(context, 180 - width / 2, 12, width, 34, 17);
-  context.fillStyle = "rgba(43, 26, 17, 0.94)";
+  context.fillStyle = "rgba(8, 20, 32, 0.94)";
   context.fill();
   context.strokeStyle = "rgba(242, 180, 94, 0.7)";
   context.lineWidth = 1.5;

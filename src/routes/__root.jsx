@@ -14,7 +14,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "SignBridge — a two-way sign language call" },
       { name: "description", content: "On-camera signs become text, speech becomes signs. A small, honest vocabulary — not a sign language interpreter." },
-      { name: "theme-color", content: "#faf3e7" },
+      { name: "theme-color", content: "#f4f8fb" },
     ],
     // No icon link: the platform adds the app's logo when serving.
     links: [

@@ -107,7 +107,7 @@ export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", spe
           value={speed}
           aria-label="Signing speed"
           onChange={(event) => onSpeedChange?.(Number(event.target.value))}
-          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#f5a623]"
+          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#12766f]"
         />
         <span className="w-10 text-right font-mono text-[11px] text-foreground">{Number(speed).toFixed(2)}×</span>
       </div>

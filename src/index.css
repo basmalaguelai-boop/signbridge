@@ -4,37 +4,37 @@
 
 @layer base {
   :root {
-    /* Warm paper, terracotta, deep brown. */
-    --background: 37 56% 94%;
-    --foreground: 20 40% 14%;
+    /* Cool paper, deep ink blue, teal accent. */
+    --background: 205 40% 97%;
+    --foreground: 214 44% 14%;
 
-    --card: 39 68% 98%;
-    --card-foreground: 20 40% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 214 44% 14%;
 
-    --popover: 39 68% 98%;
-    --popover-foreground: 20 40% 14%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 44% 14%;
 
-    --primary: 15 62% 46%;
-    --primary-foreground: 38 60% 97%;
+    --primary: 222 72% 46%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 34 45% 88%;
-    --secondary-foreground: 20 40% 18%;
+    --secondary: 208 34% 93%;
+    --secondary-foreground: 214 40% 18%;
 
-    --muted: 34 40% 90%;
-    --muted-foreground: 22 18% 36%;
+    --muted: 208 30% 94%;
+    --muted-foreground: 214 18% 44%;
 
-    --accent: 30 48% 89%;
-    --accent-foreground: 20 40% 16%;
+    --accent: 199 46% 92%;
+    --accent-foreground: 214 40% 18%;
 
-    --destructive: 10 62% 44%;
-    --destructive-foreground: 38 60% 97%;
+    --destructive: 358 68% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 32 34% 83%;
-    --input: 32 30% 78%;
-    --ring: 15 62% 46%;
+    --border: 210 26% 88%;
+    --input: 210 22% 84%;
+    --ring: 222 72% 46%;
 
-    --sign: 31 70% 47%;
-    --sign-foreground: 24 60% 10%;
+    --sign: 174 72% 34%;
+    --sign-foreground: 0 0% 100%;
 
     --radius: 1.05rem;
 
@@ -43,20 +43,20 @@
     --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    --chart-1: 15 62% 46%;
-    --chart-2: 31 70% 47%;
-    --chart-3: 20 40% 24%;
-    --chart-4: 8 55% 58%;
-    --chart-5: 44 60% 58%;
+    --chart-1: 222 72% 46%;
+    --chart-2: 174 72% 34%;
+    --chart-3: 214 44% 24%;
+    --chart-4: 268 58% 58%;
+    --chart-5: 199 80% 55%;
 
-    --sidebar-background: 36 50% 96%;
-    --sidebar-foreground: 20 40% 14%;
-    --sidebar-primary: 15 62% 46%;
-    --sidebar-primary-foreground: 38 60% 97%;
-    --sidebar-accent: 34 45% 88%;
-    --sidebar-accent-foreground: 20 40% 18%;
-    --sidebar-border: 32 34% 83%;
-    --sidebar-ring: 15 62% 46%;
+    --sidebar-background: 205 36% 96%;
+    --sidebar-foreground: 214 44% 14%;
+    --sidebar-primary: 222 72% 46%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 208 34% 93%;
+    --sidebar-accent-foreground: 214 40% 18%;
+    --sidebar-border: 210 26% 88%;
+    --sidebar-ring: 222 72% 46%;
   }
 }
 
@@ -82,7 +82,7 @@
   }
 
   ::selection {
-    background: hsl(var(--primary) / 0.24);
+    background: hsl(var(--primary) / 0.2);
     color: hsl(var(--foreground));
   }
 
@@ -95,7 +95,7 @@
 @layer components {
   .panel {
     @apply rounded-3xl border border-border bg-card;
-    box-shadow: 0 22px 44px -34px rgba(74, 38, 20, 0.4);
+    box-shadow: 0 22px 44px -34px rgba(16, 34, 58, 0.4);
   }
 
   .eyebrow {
@@ -104,17 +104,17 @@
 
   .grid-backdrop {
     background-image:
-      radial-gradient(circle at 12% -14%, hsl(var(--primary) / 0.16), transparent 46%),
-      radial-gradient(circle at 88% -8%, hsl(var(--sign) / 0.14), transparent 44%),
-      radial-gradient(circle at 50% 108%, hsl(var(--primary) / 0.1), transparent 52%);
+      radial-gradient(circle at 12% -14%, hsl(var(--primary) / 0.14), transparent 46%),
+      radial-gradient(circle at 88% -8%, hsl(var(--sign) / 0.12), transparent 44%),
+      radial-gradient(circle at 50% 108%, hsl(var(--primary) / 0.08), transparent 52%);
   }
 
-  /* Warm clay stage behind Nour, so her panel reads as the same room as the app. */
+  /* Deep ink stage behind Nour, so her panel reads as the same room as the app. */
   .mascot-stage {
     background:
-      radial-gradient(circle at 30% 10%, rgba(242, 180, 94, 0.26), transparent 58%),
-      radial-gradient(circle at 80% 84%, rgba(196, 87, 47, 0.32), transparent 64%),
-      linear-gradient(180deg, #53331f, #2f1c11);
+      radial-gradient(circle at 28% 8%, rgba(64, 132, 190, 0.28), transparent 58%),
+      radial-gradient(circle at 82% 86%, rgba(18, 122, 114, 0.34), transparent 62%),
+      linear-gradient(180deg, #16283a, #0b1723);
   }
 
   .caption-text {

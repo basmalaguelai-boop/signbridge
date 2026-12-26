@@ -129,7 +129,7 @@ export default function AddSignRecorder({ ownerEmail, onSaved }) {
       </p>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-[#2e1b12]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-[#0e1a22]">
           <video
             ref={videoRef}
             autoPlay
