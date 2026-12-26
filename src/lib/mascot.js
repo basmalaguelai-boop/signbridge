@@ -31,7 +31,7 @@ const EYE_Y = 148;
 
 // Hands are the sign: they get the room. Bigger hands and amplified travel are
 // what make a gesture readable at the size this panel is shown.
-const HAND_SCALE = 72;
+const HAND_SCALE = 68;
 const RIGHT_HAND = { x: 88, y: 338 };
 const LEFT_HAND = { x: 272, y: 338 };
 const MOTION_X = 2.6;
@@ -47,7 +47,7 @@ const FINGERS = [
 ];
 
 // Widths along one finger: knuckle, middle joint, tip.
-const WIDTHS = { 1: [15, 13, 11], 5: [14, 12, 10], 9: [14, 12, 10], 13: [13, 11, 9], 17: [12, 10, 8] };
+const WIDTHS = { 1: [11, 9.5, 8], 5: [11, 9.5, 8], 9: [11, 9.5, 8], 13: [10, 8.5, 7], 17: [9, 7.5, 6.5] };
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -69,7 +69,7 @@ function strokeChain(context, points, indices, widths) {
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
     context.strokeStyle = HAND_EDGE;
-    context.lineWidth = width + 5;
+    context.lineWidth = width + 3.5;
     context.stroke();
 
     context.beginPath();
@@ -298,15 +298,20 @@ function drawHead(context, { blink, mouthOpen }) {
   context.fillStyle = HAIR;
   context.fill();
 
-  // a low bun, off to one side
-  context.beginPath();
-  context.arc(238, 88, 15, 0, TAU);
-  context.fillStyle = HAIR;
-  context.fill();
-  context.beginPath();
-  context.arc(233, 83, 5, 0, TAU);
-  context.fillStyle = "rgba(255, 255, 255, 0.12)";
-  context.fill();
+  // a bun on each side, so her silhouette is even
+  [
+    [122, 88],
+    [238, 88],
+  ].forEach(([cx, cy]) => {
+    context.beginPath();
+    context.arc(cx, cy, 15, 0, TAU);
+    context.fillStyle = HAIR;
+    context.fill();
+    context.beginPath();
+    context.arc(cx - 5, cy - 5, 5, 0, TAU);
+    context.fillStyle = "rgba(255, 255, 255, 0.12)";
+    context.fill();
+  });
 
   // face
   context.save();
