@@ -93,6 +93,9 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
         motion: frame.motion,
         word: wordRef.current,
         speaking: Boolean(wordRef.current),
+        // Once the gesture has played out her arms lower again, even while the
+        // word stays on screen.
+        signing: Boolean(wordRef.current) && !finishedRef.current,
         time,
       });
     };

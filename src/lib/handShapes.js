@@ -18,6 +18,9 @@ const TRIM = "#7fe3d2";
 // palmFront: 1 when the palm faces the viewer, 0 when the back of the hand does.
 export const HAND_SHAPES = {
   rest: { fingers: [0.40, 0.34, 0.34, 0.34, 0.34], spread: 0.55, thumbAngle: -40, palmFront: 1 },
+  // Not signing: fingers softly curled, palm turned in towards her body, so we
+  // see the back of a relaxed hand rather than an open one waiting for a sign.
+  relaxed: { fingers: [0.45, 0.60, 0.62, 0.60, 0.55], spread: 0.35, thumbAngle: -44, palmFront: 0 },
   flat: { fingers: [0.85, 1.00, 1.00, 1.00, 1.00], spread: 0.90, thumbAngle: -58, palmFront: 1 },
   fist: { fingers: [0.15, 0.00, 0.00, 0.00, 0.00], spread: 0.10, thumbAngle: -26, palmFront: 1 },
   point: { fingers: [0.30, 1.00, 0.05, 0.05, 0.05], spread: 0.15, thumbAngle: -32, palmFront: 0 },
@@ -139,11 +142,14 @@ export function blendShape(from, to, t) {
  * unit wide and the fingers grow upwards. `flip` mirrors it so the thumb always
  * points towards the middle of her body.
  */
-export function drawCartoonHand(context, shape, { x, y, scale, flip = false }) {
+export function drawCartoonHand(context, shape, { x, y, scale, flip = false, rotation = 0 }) {
   const [thumbExt, ...fingers] = shape.fingers;
 
   context.save();
   context.translate(x, y);
+  // The wrist is the pivot: a resting hand turns down around it without ever
+  // leaving the sleeve.
+  context.rotate(rotation * DEG);
   context.scale(flip ? -scale : scale, scale);
   context.lineCap = "round";
   context.lineJoin = "round";

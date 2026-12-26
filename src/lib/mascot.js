@@ -8,7 +8,7 @@
 //
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
-import { blendShape, drawCartoonHand, measureHand, resolveShape } from "@/lib/handShapes";
+import { HAND_SHAPES, blendShape, drawCartoonHand, measureHand, resolveShape } from "@/lib/handShapes";
 
 const SKIN = "#e0ad84";
 const SKIN_SHADE = "#bd8a63";
@@ -38,8 +38,19 @@ const EYE_Y = 148;
 // The signing space: both hands up in front of the chest, close to the centre,
 // and smaller than they were, so a handshape reads without crowding her face.
 const HAND_SCALE = 46;
-const RIGHT_HAND = { x: 138, y: 292 };
-const LEFT_HAND = { x: 222, y: 292 };
+const SIGN_WRIST = [
+  { x: 138, y: 292 },
+  { x: 222, y: 292 },
+];
+
+// At rest the arms hang at her sides, elbows softly bent, hands turned down and
+// in towards her body — clear of the braids and of the shoes.
+const REST_WRIST = [
+  { x: 130, y: 288 },
+  { x: 230, y: 288 },
+];
+const REST_TILT = [160, -160];
+
 const MOTION_X = 1.5;
 const MOTION_Y = 1.5;
 const MOTION_SCALE = 1.2;
@@ -53,18 +64,32 @@ const SHOULDERS = [
 // shape is a hand folding, not a cut.
 const eased = new Map();
 
-function shapeFor(side, landmarks, owner) {
+function shapeFor(side, landmarks, owner, signing) {
   const key = `${owner}:${side}`;
   if (!landmarks) {
     eased.delete(key);
     return null;
   }
-  const target = resolveShape(measureHand(landmarks));
+  // Between signs she holds a relaxed hand, never the open shape a sign needs.
+  const target = signing ? resolveShape(measureHand(landmarks)) : HAND_SHAPES.relaxed;
   const previous = eased.get(key);
   const shape = previous ? blendShape(previous, target, 0.2) : target;
   eased.set(key, shape);
   return shape;
 }
+
+// How far her arms have come up from her sides: 0 at rest, 1 in the signing
+// space. She rises quickly to sign and settles back a little more slowly.
+const lifted = new Map();
+
+function liftFor(owner, signing) {
+  const previous = lifted.get(owner) ?? 0;
+  const next = previous + ((signing ? 1 : 0) - previous) * (signing ? 0.22 : 0.12);
+  lifted.set(owner, next);
+  return next;
+}
+
+const mix = (from, to, t) => from + (to - from) * t;
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -218,15 +243,17 @@ function drawBody(context) {
 }
 
 // Both sleeves, each a shoulder-to-elbow-to-wrist bend that follows the hand.
-function drawArms(context, wrists) {
+// Raised, the elbow swings out and the forearm comes up; lowered, the sleeve
+// hangs closer to her side.
+function drawArms(context, wrists, lift) {
   context.lineCap = "round";
   context.lineJoin = "round";
 
   SHOULDERS.forEach((shoulder, index) => {
     const wrist = wrists[index];
     const elbow = {
-      x: (shoulder.x + wrist.x) / 2 + shoulder.out * 30,
-      y: (shoulder.y + wrist.y) / 2 + 26,
+      x: (shoulder.x + wrist.x) / 2 + shoulder.out * mix(9, 30, lift),
+      y: (shoulder.y + wrist.y) / 2 + mix(8, 26, lift),
     };
 
     context.beginPath();
@@ -317,14 +344,13 @@ function drawHead(context, { blink, mouthOpen, brow, smile }) {
   // A plait down each side, one over each shoulder, falling just outside the
   // jaw so no dark shape ever sits under the chin.
   const drawBraid = (flip) => {
+    // The plait ends at the shoulder, so a resting hand never lands on it.
     const segments = [
       [244, 154, 0.4],
       [250, 176, -0.4],
       [245, 198, 0.4],
       [251, 220, -0.4],
       [246, 242, 0.4],
-      [252, 264, -0.4],
-      [248, 286, 0.3],
     ];
     context.fillStyle = HAIR;
     segments.forEach(([bx, by, angle], index) => {
@@ -347,13 +373,13 @@ function drawHead(context, { blink, mouthOpen, brow, smile }) {
     // the tie at the end of the plait
     const tx = flip ? DESIGN_W - 248 : 248;
     const out = flip ? -8 : 8;
-    roundRect(context, tx - 8, 294, 16, 9, 4.5);
+    roundRect(context, tx - 8, 248, 16, 9, 4.5);
     context.fillStyle = TRIM;
     context.fill();
     context.beginPath();
-    context.moveTo(tx, 303);
-    context.quadraticCurveTo(tx + out, 316, tx, 324);
-    context.quadraticCurveTo(tx - out, 316, tx, 303);
+    context.moveTo(tx, 257);
+    context.quadraticCurveTo(tx + out, 270, tx, 278);
+    context.quadraticCurveTo(tx - out, 270, tx, 257);
     context.fillStyle = HAIR;
     context.fill();
   };
@@ -508,23 +534,37 @@ function drawChip(context, text) {
 }
 
 export default function drawNour(context, width, height, state) {
-  const { right = null, left = null, word = "", letter = null, speaking = false, time = 0, motion = {}, id = "nour" } = state;
+  const {
+    right = null,
+    left = null,
+    word = "",
+    letter = null,
+    speaking = false,
+    signing: active = null,
+    time = 0,
+    motion = {},
+    id = "nour",
+  } = state;
 
   const scale = Math.min(width / DESIGN_W, height / DESIGN_H);
   const bob = Math.sin(time / 700) * 2.2;
-  const signing = Boolean(word);
+  const signing = active ?? Boolean(word);
 
-  // Her eyes stay open while she signs: a sign is read with the whole face.
-  const blink = !signing && Math.sin(time / 1550) > 0.985;
+  // Her eyes stay open while she signs, blinking only now and then.
+  const blink = Math.sin(time / (signing ? 2400 : 1550)) > (signing ? 0.996 : 0.985);
   const mouthOpen = speaking && Math.sin(time / 190) > 0.1;
 
-  const brow = signing ? 1.7 + Math.sin(time / 520) * 1.5 : Math.sin(time / 1500) * 0.9;
-  const smile = signing ? Math.sin(time / 430) * 1.1 : 0;
+  // Signing lifts the brows and moves the mouth; at rest the face settles into a
+  // soft, easy smile.
+  const brow = signing ? 1.7 + Math.sin(time / 520) * 1.5 : 0.6 + Math.sin(time / 1500) * 0.5;
+  const smile = signing ? Math.sin(time / 430) * 1.1 : 0.9 + Math.sin(time / 2600) * 0.4;
 
   // Path values are authored small; amplified so a gesture reads at panel size.
   const dx = (motion.rx || 0) * MOTION_X;
   const dy = (motion.ry || 0) * MOTION_Y;
   const handScale = HAND_SCALE * (1 + ((motion.scale || 1) - 1) * MOTION_SCALE);
+
+  const lift = liftFor(id, signing);
 
   context.clearRect(0, 0, width, height);
   context.save();
@@ -532,25 +572,36 @@ export default function drawNour(context, width, height, state) {
   context.scale(scale, scale);
 
   // Positive rx brings both hands towards the centre; negative takes them apart.
-  const wrists = [
-    { x: RIGHT_HAND.x + dx, y: RIGHT_HAND.y + dy },
-    { x: LEFT_HAND.x - dx, y: LEFT_HAND.y + dy },
-  ];
+  const wrists = [0, 1].map((side) => ({
+    x: mix(REST_WRIST[side].x, SIGN_WRIST[side].x, lift) + (side === 0 ? dx : -dx),
+    y: mix(REST_WRIST[side].y, SIGN_WRIST[side].y, lift) + dy,
+  }));
+  const tilts = [REST_TILT[0] * (1 - lift), REST_TILT[1] * (1 - lift)];
 
-  const rightShape = shapeFor("right", right, id);
-  const leftShape = shapeFor("left", left, id);
+  const rightShape = shapeFor("right", right, id, signing);
+  const leftShape = shapeFor("left", left, id, signing);
 
   drawGlow(context);
   drawBody(context);
-  drawArms(context, wrists);
+  drawArms(context, wrists, lift);
   drawHead(context, { blink, mouthOpen, brow, smile });
   if (signing) drawSparkles(context, time);
 
   if (rightShape) {
-    drawCartoonHand(context, rightShape, { ...wrists[0], scale: handScale, flip: true });
+    drawCartoonHand(context, rightShape, {
+      ...wrists[0],
+      scale: handScale,
+      flip: true,
+      rotation: tilts[0],
+    });
   }
   if (leftShape) {
-    drawCartoonHand(context, leftShape, { ...wrists[1], scale: handScale, flip: false });
+    drawCartoonHand(context, leftShape, {
+      ...wrists[1],
+      scale: handScale,
+      flip: false,
+      rotation: tilts[1],
+    });
   }
 
   drawChip(context, letter ? `${word} · ${letter}` : word);
