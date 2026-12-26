@@ -33,7 +33,7 @@ const EYE_Y = 148;
 
 // Hands are the sign: they get the room. Bigger hands and amplified travel are
 // what make a gesture readable at the size this panel is shown.
-const HAND_SCALE = 68;
+const HAND_SCALE = 58;
 const RIGHT_HAND = { x: 88, y: 338 };
 const LEFT_HAND = { x: 272, y: 338 };
 const MOTION_X = 2.6;
@@ -49,7 +49,7 @@ const FINGERS = [
 ];
 
 // One width per finger, so each finger is a single clean shape.
-const WIDTHS = { 1: 11, 5: 11.5, 9: 11.5, 13: 10.5, 17: 9.5 };
+const WIDTHS = { 1: 10, 5: 10.4, 9: 10.4, 13: 9.4, 17: 8.4 };
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -74,6 +74,26 @@ function smoothChain(context, points) {
   context.lineTo(last[0], last[1]);
 }
 
+// One finger, drawn as three tapering segments: wide at the knuckle, narrow at
+// the tip. A finger of one constant width is what read as a tube.
+function drawFinger(context, chain, width, color) {
+  context.strokeStyle = color;
+  context.lineCap = "round";
+  for (let index = 1; index < chain.length; index += 1) {
+    const taper = index / (chain.length - 1);
+    context.beginPath();
+    context.moveTo(chain[index - 1][0], chain[index - 1][1]);
+    context.lineTo(chain[index][0], chain[index][1]);
+    context.lineWidth = width * (1 - 0.3 * taper);
+    context.stroke();
+  }
+  const [tipX, tipY] = chain[chain.length - 1];
+  context.beginPath();
+  context.arc(tipX, tipY, width * 0.33, 0, TAU);
+  context.fillStyle = color;
+  context.fill();
+}
+
 function drawHand(context, landmarks, { x, y, scale, flip }) {
   if (!landmarks) return;
   const points = landmarks.map(([px, py]) => [x + (flip ? -px : px) * scale, y + py * scale]);
@@ -82,10 +102,11 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineCap = "round";
   context.lineJoin = "round";
 
-  // A soft shadow makes the hand read as in front of the body.
-  context.shadowColor = "rgba(8, 20, 32, 0.26)";
-  context.shadowBlur = 12;
-  context.shadowOffsetY = 5;
+  // A soft shadow makes the hand read as in front of the body. Kept light: a
+  // heavy one made the fingers look like separate objects laid on top.
+  context.shadowColor = "rgba(8, 20, 32, 0.14)";
+  context.shadowBlur = 7;
+  context.shadowOffsetY = 3;
 
   // The palm goes down first and the fingers sit on top of it, so the hand
   // reads as one shape instead of a pile of separate pieces.
@@ -102,29 +123,20 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineWidth = 3;
   context.stroke();
 
-  // One stroke per finger, pinky first and thumb last. Each finger starts a
-  // little way inside the palm, so its base grows out of the palm instead of
-  // leaving a gap at the knuckle.
-  for (const order of [4, 3, 2, 1, 0]) {
+  // Every finger is laid down twice: first all of them in the edge colour, then
+  // all of them in skin. Drawing outline-then-fill per finger let a later
+  // finger's outline cross an earlier one, which is what made the hand look
+  // like a bundle of separate parts.
+  const fingers = [4, 3, 2, 1, 0].map((order) => {
     const finger = FINGERS[order];
     const [kx, ky] = points[finger[0]];
-    const root = [
-      kx + (palmCentre[0] - kx) * 0.5,
-      ky + (palmCentre[1] - ky) * 0.5,
-    ];
-    const chain = [root, ...finger.map((index) => points[index])];
-    const width = WIDTHS[finger[0]];
+    const root = [kx + (palmCentre[0] - kx) * 0.55, ky + (palmCentre[1] - ky) * 0.55];
+    return { chain: [root, ...finger.map((index) => points[index])], width: WIDTHS[finger[0]] };
+  });
 
-    smoothChain(context, chain);
-    context.strokeStyle = HAND_EDGE;
-    context.lineWidth = width + 3;
-    context.stroke();
-
-    smoothChain(context, chain);
-    context.strokeStyle = SKIN;
-    context.lineWidth = width;
-    context.stroke();
-  }
+  context.shadowColor = "transparent";
+  for (const { chain, width } of fingers) drawFinger(context, chain, width + 2.4, HAND_EDGE);
+  for (const { chain, width } of fingers) drawFinger(context, chain, width, SKIN);
 
   // A last pass of palm skin over the finger bases: it swallows the little
   // outline each finger carries at its root, so the hand reads as one shape
@@ -136,15 +148,6 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.fill();
 
   context.restore();
-
-  // A soft nail on each fingertip, nothing else.
-  context.fillStyle = "rgba(255, 255, 255, 0.35)";
-  for (const finger of FINGERS) {
-    const [tx, ty] = points[finger[3]];
-    context.beginPath();
-    context.ellipse(tx, ty, 2.2, 2.6, 0, 0, TAU);
-    context.fill();
-  }
 }
 
 // A warm pool of light, so she stands in the same room as the rest of the app.
@@ -168,7 +171,7 @@ function drawBody(context) {
 
   // trousers: two legs from under the sweater down into the shoes
   [[148, 176], [184, 212]].forEach(([left, right]) => {
-    roundRect(context, left, 330, right - left, 40, 11);
+    roundRect(context, left, 322, right - left, 44, 11);
     context.fillStyle = PANTS;
     context.fill();
   });
@@ -199,32 +202,33 @@ function drawBody(context) {
   // arms, drawn before the sweater so the sleeves sit under the shoulders
   context.lineCap = "round";
   [
-    [138, 254, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
-    [222, 254, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
+    [140, 250, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
+    [220, 250, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
   ].forEach(([x1, y1, x2, y2]) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
     context.strokeStyle = HOODIE_DEEP;
-    context.lineWidth = 26;
+    context.lineWidth = 19;
     context.stroke();
   });
 
   // the hood, bunched behind her neck
   context.beginPath();
-  context.ellipse(180, 224, 50, 30, 0, 0, TAU);
+  context.ellipse(180, 222, 42, 25, 0, 0, TAU);
   context.fillStyle = HOODIE_DEEP;
   context.fill();
 
-  // the sweater: shoulders, a waist and a hem — a garment, not a pill
+  // the sweater: shoulders, a waist and a hem — a garment, not a pill. Narrower
+  // than the head, so it reads as clothing on a person rather than a sack.
   context.beginPath();
-  context.moveTo(158, 216);
-  context.bezierCurveTo(146, 232, 126, 240, 120, 264);
-  context.lineTo(116, 338);
-  context.quadraticCurveTo(180, 356, 244, 338);
-  context.lineTo(240, 264);
-  context.bezierCurveTo(234, 240, 214, 232, 202, 216);
-  context.quadraticCurveTo(180, 238, 158, 216);
+  context.moveTo(160, 216);
+  context.bezierCurveTo(150, 230, 137, 238, 134, 258);
+  context.lineTo(132, 328);
+  context.quadraticCurveTo(180, 342, 228, 328);
+  context.lineTo(226, 258);
+  context.bezierCurveTo(223, 238, 210, 230, 200, 216);
+  context.quadraticCurveTo(180, 236, 160, 216);
   context.closePath();
   context.fillStyle = HOODIE;
   context.fill();
@@ -232,19 +236,19 @@ function drawBody(context) {
   // light down the left shoulder
   context.save();
   context.clip();
-  const sheen = context.createLinearGradient(118, 220, 192, 344);
+  const sheen = context.createLinearGradient(134, 222, 190, 336);
   sheen.addColorStop(0, "rgba(255, 255, 255, 0.18)");
   sheen.addColorStop(0.6, "rgba(255, 255, 255, 0)");
   context.fillStyle = sheen;
-  context.fillRect(110, 210, 150, 172);
+  context.fillRect(126, 214, 110, 150);
   context.restore();
 
   // ribbed hem
   context.beginPath();
-  context.moveTo(118, 336);
-  context.quadraticCurveTo(180, 354, 242, 336);
+  context.moveTo(134, 326);
+  context.quadraticCurveTo(180, 340, 226, 326);
   context.strokeStyle = HOODIE_DEEP;
-  context.lineWidth = 12;
+  context.lineWidth = 10;
   context.lineCap = "round";
   context.stroke();
 
@@ -276,8 +280,8 @@ function drawBody(context) {
 
   // pocket
   context.beginPath();
-  context.moveTo(150, 318);
-  context.quadraticCurveTo(180, 334, 210, 318);
+  context.moveTo(156, 312);
+  context.quadraticCurveTo(180, 326, 204, 312);
   context.strokeStyle = "rgba(127, 227, 210, 0.85)";
   context.lineWidth = 4;
   context.lineCap = "round";
@@ -285,7 +289,7 @@ function drawBody(context) {
 
   // little star pin
   context.save();
-  context.translate(214, 248);
+  context.translate(210, 244);
   context.fillStyle = TRIM;
   context.beginPath();
   for (let i = 0; i < 10; i += 1) {
@@ -303,7 +307,7 @@ function drawBody(context) {
   // cuffs
   [[RIGHT_HAND.x + 6, RIGHT_HAND.y - 26], [LEFT_HAND.x - 6, LEFT_HAND.y - 26]].forEach(([cx, cy]) => {
     context.beginPath();
-    context.ellipse(cx, cy, 14, 7.5, 0, 0, TAU);
+    context.ellipse(cx, cy, 11, 6, 0, 0, TAU);
     context.fillStyle = TRIM;
     context.fill();
   });
