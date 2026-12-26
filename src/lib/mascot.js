@@ -46,8 +46,8 @@ const FINGERS = [
   [17, 18, 19, 20],
 ];
 
-// Widths along one finger: knuckle, middle joint, tip.
-const WIDTHS = { 1: [11, 9.5, 8], 5: [11, 9.5, 8], 9: [11, 9.5, 8], 13: [10, 8.5, 7], 17: [9, 7.5, 6.5] };
+// One width per finger, so each finger is a single clean shape.
+const WIDTHS = { 1: 11, 5: 11.5, 9: 11.5, 13: 10.5, 17: 9.5 };
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -59,26 +59,17 @@ function roundRect(context, x, y, width, height, radius) {
   context.closePath();
 }
 
-function strokeChain(context, points, indices, widths) {
-  for (let step = 0; step < indices.length - 1; step += 1) {
-    const [x1, y1] = points[indices[step]];
-    const [x2, y2] = points[indices[step + 1]];
-    const width = widths[step] || widths[widths.length - 1];
-
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.strokeStyle = HAND_EDGE;
-    context.lineWidth = width + 3.5;
-    context.stroke();
-
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.strokeStyle = SKIN;
-    context.lineWidth = width;
-    context.stroke();
+// One smooth curve through a finger's joints: a finger, not a chain of sticks.
+function smoothChain(context, points) {
+  context.beginPath();
+  context.moveTo(points[0][0], points[0][1]);
+  for (let index = 1; index < points.length - 1; index += 1) {
+    const [cx, cy] = points[index];
+    const [nx, ny] = points[index + 1];
+    context.quadraticCurveTo(cx, cy, (cx + nx) / 2, (cy + ny) / 2);
   }
+  const last = points[points.length - 1];
+  context.lineTo(last[0], last[1]);
 }
 
 function drawHand(context, landmarks, { x, y, scale, flip }) {
@@ -90,51 +81,46 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineJoin = "round";
 
   // A soft shadow makes the hand read as in front of the body.
-  context.shadowColor = "rgba(8, 20, 32, 0.32)";
-  context.shadowBlur = 10;
-  context.shadowOffsetY = 4;
+  context.shadowColor = "rgba(8, 20, 32, 0.26)";
+  context.shadowBlur = 12;
+  context.shadowOffsetY = 5;
 
-  // Fingers first, palm on top, so the knuckles stay clean.
-  for (const finger of FINGERS) {
-    strokeChain(context, points, finger, WIDTHS[finger[0]]);
-  }
-
-  const palm = [0, 5, 9, 13, 17].map((index) => points[index]);
-  context.beginPath();
-  palm.forEach(([px, py], order) => {
-    if (order === 0) context.moveTo(px, py);
-    else context.lineTo(px, py);
-  });
+  // The palm goes down first and the fingers sit on top of it, so the hand
+  // reads as one shape instead of a pile of separate pieces.
+  const palm = [0, 1, 5, 9, 13, 17].map((index) => points[index]);
+  smoothChain(context, palm);
   context.closePath();
   context.fillStyle = SKIN;
   context.fill();
   context.strokeStyle = HAND_EDGE;
-  context.lineWidth = 3.5;
+  context.lineWidth = 3;
   context.stroke();
 
-  // Palm highlight: the light falls on the upper half of the hand.
-  context.beginPath();
-  const [ax, ay] = points[0];
-  const [bx, by] = points[9];
-  context.ellipse((ax + bx) / 2, (ay + by) / 2 - 4, scale * 0.16, scale * 0.12, 0, 0, TAU);
-  context.fillStyle = "rgba(236, 248, 252, 0.45)";
-  context.fill();
+  // One stroke per finger, pinky first and thumb last: no seams, no knuckles.
+  for (const order of [4, 3, 2, 1, 0]) {
+    const finger = FINGERS[order];
+    const chain = finger.map((index) => points[index]);
+    const width = WIDTHS[finger[0]];
+
+    smoothChain(context, chain);
+    context.strokeStyle = HAND_EDGE;
+    context.lineWidth = width + 3;
+    context.stroke();
+
+    smoothChain(context, chain);
+    context.strokeStyle = SKIN;
+    context.lineWidth = width;
+    context.stroke();
+  }
 
   context.restore();
 
-  // Soft nails and knuckles: they show where each joint sits without dots.
+  // A soft nail on each fingertip, nothing else.
+  context.fillStyle = "rgba(255, 255, 255, 0.35)";
   for (const finger of FINGERS) {
-    const tip = points[finger[3]];
+    const [tx, ty] = points[finger[3]];
     context.beginPath();
-    context.ellipse(tip[0], tip[1], 2.6, 3.2, 0, 0, TAU);
-    context.fillStyle = "rgba(255, 255, 255, 0.45)";
-    context.fill();
-  }
-  for (const index of [0, 5, 9, 13, 17]) {
-    const [px, py] = points[index];
-    context.beginPath();
-    context.arc(px, py, 1.4, 0, TAU);
-    context.fillStyle = "rgba(120, 160, 190, 0.35)";
+    context.ellipse(tx, ty, 2.2, 2.6, 0, 0, TAU);
     context.fill();
   }
 }

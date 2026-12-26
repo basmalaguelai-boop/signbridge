@@ -50,17 +50,17 @@ function HomePage() {
       <div className="mx-auto flex w-full max-w-[720px] flex-col items-center px-4 py-14 text-center sm:px-6 lg:py-20">
         <SignBridgeMark className="h-14 w-14" />
 
-        <h1 className="mt-6 font-display text-[52px] font-semibold leading-[0.95] tracking-[-0.025em] text-foreground sm:text-[70px]">
+        <h1 className="mt-6 font-display text-[58px] font-normal leading-[0.92] tracking-[-0.01em] text-foreground sm:text-[80px]">
           Sign<span className="italic text-pop">Bridge</span>
         </h1>
-        <p className="mt-2 max-w-xl font-script text-[26px] font-semibold leading-tight text-pop sm:text-[32px]">
+        <p className="mt-3 max-w-xl font-script text-[24px] font-semibold italic leading-tight text-pop sm:text-[30px]">
           Two-way sign language calls for deaf and hearing people
         </p>
         <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Your hands become text, and their speech becomes signs performed by Nour. No installation, no account to join.
         </p>
 
-        <p className="mt-9 font-script text-2xl text-foreground/65">How do you communicate?</p>
+        <p className="mt-9 font-script text-[22px] italic text-foreground/60">How do you communicate?</p>
         <div className="mt-3 grid w-full gap-3 sm:grid-cols-2">
           {MODES.map(({ id, icon: Icon, title, body }) => {
             const selected = role === id;
