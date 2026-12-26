@@ -6,6 +6,7 @@ import StatCard from "@/components/recognition/StatCard";
 import KnowledgeBrowser from "@/components/recognition/KnowledgeBrowser";
 import CorrectionForm from "@/components/recognition/CorrectionForm";
 import CorrectionQueue from "@/components/recognition/CorrectionQueue";
+import ConversationTest from "@/components/recognition/ConversationTest";
 
 export const Route = createFileRoute("/_site/recognition")({
   // Who may see the performance figures depends on the signed-in user, so this
@@ -200,6 +201,10 @@ function RecognitionDashboard() {
             </p>
           </section>
         )}
+      </div>
+
+      <div className="mt-4">
+        <ConversationTest />
       </div>
 
       <div className="mt-10">
