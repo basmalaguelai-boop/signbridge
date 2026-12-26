@@ -109,12 +109,12 @@
       radial-gradient(circle at 50% 108%, hsl(var(--primary) / 0.1), transparent 52%);
   }
 
-  /* Deep brown stage behind Nour, so her panel reads as the warm room in the room. */
+  /* Warm clay stage behind Nour, so her panel reads as the same room as the app. */
   .mascot-stage {
     background:
-      radial-gradient(circle at 32% 12%, rgba(217, 138, 58, 0.22), transparent 56%),
-      radial-gradient(circle at 78% 82%, rgba(196, 87, 47, 0.3), transparent 62%),
-      linear-gradient(180deg, #3a2418, #241509);
+      radial-gradient(circle at 30% 10%, rgba(242, 180, 94, 0.26), transparent 58%),
+      radial-gradient(circle at 80% 84%, rgba(196, 87, 47, 0.32), transparent 64%),
+      linear-gradient(180deg, #53331f, #2f1c11);
   }
 
   .caption-text {
