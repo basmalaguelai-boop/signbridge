@@ -441,7 +441,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           <LiveSpelling letters={mySpelling} />
 
           {lastCaption && (
-            <p className="pointer-events-none absolute bottom-3 left-[196px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
+            <p className="pointer-events-none absolute bottom-3 left-[166px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
               <span className="mr-2 align-middle font-mono text-[10px] uppercase tracking-[0.14em] text-sign">
                 {SOURCE_LABEL[lastCaption.source] || lastCaption.source}
               </span>

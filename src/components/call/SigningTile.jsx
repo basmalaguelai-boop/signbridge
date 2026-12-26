@@ -1,10 +1,10 @@
 import NourMascot from "@/components/sign/NourMascot";
 
-// Nour signs down the left edge of the call stage: hands only, with the word she
-// is signing always visible, so a gesture is readable at a glance.
+// Nour signs down the left edge of the call stage: her whole figure, with the
+// word she is signing always visible, so a gesture is readable at a glance.
 export default function SigningTile({ word = "", speed = 1, onFinished }) {
   return (
-    <div className="absolute bottom-3 left-3 z-10 w-[168px] overflow-hidden rounded-2xl border border-white/15 bg-[#2a170d] shadow-[0_20px_44px_-22px_rgba(0,0,0,0.95)] sm:w-[212px]">
+    <div className="absolute bottom-3 left-3 z-10 w-[150px] overflow-hidden rounded-2xl border border-white/15 bg-[#2a170d] shadow-[0_20px_44px_-22px_rgba(0,0,0,0.95)] sm:w-[212px]">
       <div className="flex items-center justify-between gap-2 border-b border-white/10 px-2.5 py-1.5">
         <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/75">Nour</span>
         <span className="flex items-center gap-1.5">
@@ -15,7 +15,7 @@ export default function SigningTile({ word = "", speed = 1, onFinished }) {
         </span>
       </div>
 
-      <div className="h-[142px] sm:h-[178px]">
+      <div className="h-[176px] sm:h-[248px]">
         <NourMascot word={word} speed={speed} onFinished={onFinished} />
       </div>
 
