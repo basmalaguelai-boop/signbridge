@@ -79,14 +79,18 @@ function shapeFor(side, landmarks, owner, signing) {
 }
 
 // How far her arms have come up from her sides: 0 at rest, 1 in the signing
-// space. She rises quickly to sign and settles back a little more slowly.
+// space. Eased by elapsed time, so she rises and settles at the same pace on
+// every screen.
 const lifted = new Map();
 
-function liftFor(owner, signing) {
-  const previous = lifted.get(owner) ?? 0;
-  const next = previous + ((signing ? 1 : 0) - previous) * (signing ? 0.22 : 0.12);
-  lifted.set(owner, next);
-  return next;
+function liftFor(owner, signing, time) {
+  const state = lifted.get(owner) || { value: 0, time };
+  const delta = Math.min(64, Math.max(0, time - state.time));
+  const target = signing ? 1 : 0;
+  const rate = signing ? 0.006 : 0.0045;
+  const value = state.value + (target - state.value) * (1 - Math.exp(-rate * delta));
+  lifted.set(owner, { value, time });
+  return value;
 }
 
 const mix = (from, to, t) => from + (to - from) * t;
@@ -564,7 +568,7 @@ export default function drawNour(context, width, height, state) {
   const dy = (motion.ry || 0) * MOTION_Y;
   const handScale = HAND_SCALE * (1 + ((motion.scale || 1) - 1) * MOTION_SCALE);
 
-  const lift = liftFor(id, signing);
+  const lift = liftFor(id, signing, time);
 
   context.clearRect(0, 0, width, height);
   context.save();
