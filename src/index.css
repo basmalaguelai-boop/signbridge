@@ -36,16 +36,16 @@
     --sign: 174 72% 34%;
     --sign-foreground: 0 0% 100%;
 
-    /* The home page's punch: a raspberry that is nowhere near the app's blue. */
-    --pop: 340 76% 48%;
+    /* The home page's second note: a bright turquoise that sits beside the blue. */
+    --pop: 183 68% 42%;
     --pop-foreground: 0 0% 100%;
 
     --radius: 1.05rem;
 
     --font-heading: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
-    --font-script: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-script: "Inter", ui-sans-serif, system-ui, sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
     --chart-1: 222 72% 46%;
