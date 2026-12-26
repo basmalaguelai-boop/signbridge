@@ -19,6 +19,8 @@ const EYE = "#fff8ef";
 const IRIS = "#5a3520";
 const CHEEK = "rgba(190, 92, 74, 0.26)";
 const SHOE = "#1b2a36";
+const PANTS = "#2b3f57";
+const PANTS_DEEP = "#20303f";
 
 const DESIGN_W = 360;
 const DESIGN_H = 420;
@@ -155,11 +157,34 @@ function drawBody(context) {
   context.fillStyle = "rgba(8, 20, 32, 0.26)";
   context.fill();
 
+  // trousers: two legs from under the sweater down into the shoes
+  [[148, 176], [184, 212]].forEach(([left, right]) => {
+    roundRect(context, left, 330, right - left, 40, 11);
+    context.fillStyle = PANTS;
+    context.fill();
+  });
+
+  // a soft crease down the outside of each leg, and a cuff above the shoe
+  [[162, 1], [198, -1]].forEach(([cx, dir]) => {
+    context.beginPath();
+    context.moveTo(cx + dir * 5, 344);
+    context.lineTo(cx + dir * 3, 366);
+    context.strokeStyle = PANTS_DEEP;
+    context.lineWidth = 2.6;
+    context.lineCap = "round";
+    context.stroke();
+  });
+  [[148, 176], [184, 212]].forEach(([left, right]) => {
+    roundRect(context, left, 356, right - left, 12, 6);
+    context.fillStyle = PANTS_DEEP;
+    context.fill();
+  });
+
   // shoes
   context.fillStyle = SHOE;
-  roundRect(context, 148, 362, 28, 18, 9);
+  roundRect(context, 148, 364, 28, 18, 9);
   context.fill();
-  roundRect(context, 184, 362, 28, 18, 9);
+  roundRect(context, 184, 364, 28, 18, 9);
   context.fill();
 
   // arms, drawn before the sweater so the sleeves sit under the shoulders
@@ -186,8 +211,8 @@ function drawBody(context) {
   context.beginPath();
   context.moveTo(158, 216);
   context.bezierCurveTo(146, 232, 126, 240, 120, 264);
-  context.lineTo(116, 352);
-  context.quadraticCurveTo(180, 370, 244, 352);
+  context.lineTo(116, 338);
+  context.quadraticCurveTo(180, 356, 244, 338);
   context.lineTo(240, 264);
   context.bezierCurveTo(234, 240, 214, 232, 202, 216);
   context.quadraticCurveTo(180, 238, 158, 216);
@@ -207,8 +232,8 @@ function drawBody(context) {
 
   // ribbed hem
   context.beginPath();
-  context.moveTo(118, 350);
-  context.quadraticCurveTo(180, 368, 242, 350);
+  context.moveTo(118, 336);
+  context.quadraticCurveTo(180, 354, 242, 336);
   context.strokeStyle = HOODIE_DEEP;
   context.lineWidth = 12;
   context.lineCap = "round";
@@ -242,8 +267,8 @@ function drawBody(context) {
 
   // pocket
   context.beginPath();
-  context.moveTo(150, 330);
-  context.quadraticCurveTo(180, 348, 210, 330);
+  context.moveTo(150, 318);
+  context.quadraticCurveTo(180, 334, 210, 318);
   context.strokeStyle = "rgba(127, 227, 210, 0.85)";
   context.lineWidth = 4;
   context.lineCap = "round";
