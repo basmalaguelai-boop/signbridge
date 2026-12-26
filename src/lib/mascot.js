@@ -144,52 +144,90 @@ function drawBody(context) {
   context.fillStyle = "rgba(8, 20, 32, 0.26)";
   context.fill();
 
-  // feet
+  // shoes
   context.fillStyle = SHOE;
-  roundRect(context, 146, 356, 30, 20, 10);
+  roundRect(context, 148, 362, 28, 18, 9);
   context.fill();
-  roundRect(context, 184, 356, 30, 20, 10);
+  roundRect(context, 184, 362, 28, 18, 9);
   context.fill();
 
-  // arms, drawn before the hoodie so the sleeves sit under the shoulders
+  // arms, drawn before the sweater so the sleeves sit under the shoulders
   context.lineCap = "round";
   [
-    [130, 244, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
-    [230, 244, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
+    [138, 254, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
+    [222, 254, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
   ].forEach(([x1, y1, x2, y2]) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
     context.strokeStyle = HOODIE_DEEP;
-    context.lineWidth = 24;
+    context.lineWidth = 26;
     context.stroke();
   });
 
-  // hoodie
-  roundRect(context, 108, 214, 144, 162, 48);
+  // the hood, bunched behind her neck
+  context.beginPath();
+  context.ellipse(180, 224, 50, 30, 0, 0, TAU);
+  context.fillStyle = HOODIE_DEEP;
+  context.fill();
+
+  // the sweater: shoulders, a waist and a hem — a garment, not a pill
+  context.beginPath();
+  context.moveTo(158, 216);
+  context.bezierCurveTo(146, 232, 126, 240, 120, 264);
+  context.lineTo(116, 352);
+  context.quadraticCurveTo(180, 370, 244, 352);
+  context.lineTo(240, 264);
+  context.bezierCurveTo(234, 240, 214, 232, 202, 216);
+  context.quadraticCurveTo(180, 238, 158, 216);
+  context.closePath();
   context.fillStyle = HOODIE;
   context.fill();
 
   // light down the left shoulder
   context.save();
-  roundRect(context, 108, 214, 144, 162, 48);
   context.clip();
-  const sheen = context.createLinearGradient(108, 214, 190, 330);
-  sheen.addColorStop(0, "rgba(255, 255, 255, 0.16)");
+  const sheen = context.createLinearGradient(118, 220, 192, 344);
+  sheen.addColorStop(0, "rgba(255, 255, 255, 0.18)");
   sheen.addColorStop(0.6, "rgba(255, 255, 255, 0)");
   context.fillStyle = sheen;
-  context.fillRect(108, 214, 144, 162);
+  context.fillRect(110, 210, 150, 172);
   context.restore();
 
-  // hood collar
+  // ribbed hem
   context.beginPath();
-  context.ellipse(180, 216, 34, 14, 0, 0, TAU);
-  context.fillStyle = HOODIE_DEEP;
-  context.fill();
+  context.moveTo(118, 350);
+  context.quadraticCurveTo(180, 368, 242, 350);
+  context.strokeStyle = HOODIE_DEEP;
+  context.lineWidth = 12;
+  context.lineCap = "round";
+  context.stroke();
+
+  // collar band around the neckline
   context.beginPath();
-  context.ellipse(180, 214, 24, 9, 0, 0, TAU);
-  context.fillStyle = HOODIE_LIGHT;
-  context.fill();
+  context.moveTo(160, 217);
+  context.quadraticCurveTo(180, 239, 200, 217);
+  context.strokeStyle = HOODIE_LIGHT;
+  context.lineWidth = 7;
+  context.stroke();
+
+  // drawstrings
+  [
+    [169, 236],
+    [191, 236],
+  ].forEach(([x, y]) => {
+    const drift = x < 180 ? -4 : 4;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x + drift, y + 26);
+    context.strokeStyle = TRIM;
+    context.lineWidth = 3.5;
+    context.stroke();
+    context.beginPath();
+    context.arc(x + drift, y + 29, 3, 0, TAU);
+    context.fillStyle = TRIM;
+    context.fill();
+  });
 
   // pocket
   context.beginPath();
@@ -226,7 +264,7 @@ function drawBody(context) {
   });
 }
 
-function drawEye(context, x, blink) {
+function drawEye(context, x, blink, dir) {
   if (blink) {
     context.beginPath();
     context.strokeStyle = INK;
@@ -270,6 +308,20 @@ function drawEye(context, x, blink) {
   context.moveTo(x - 9, EYE_Y - 5.5);
   context.quadraticCurveTo(x, EYE_Y - 10.5, x + 9, EYE_Y - 5.5);
   context.stroke();
+
+  // lashes: three flicks off the outer corner
+  context.strokeStyle = INK;
+  context.lineWidth = 2.6;
+  [
+    [8, -6, 13.5, -10.5],
+    [5, -8.6, 10, -14],
+    [1.5, -10.2, 3.5, -15.5],
+  ].forEach(([bx, by, tx, ty]) => {
+    context.beginPath();
+    context.moveTo(x + dir * bx, EYE_Y + by);
+    context.lineTo(x + dir * tx, EYE_Y + ty);
+    context.stroke();
+  });
 }
 
 function drawHead(context, { blink, mouthOpen }) {
@@ -284,20 +336,27 @@ function drawHead(context, { blink, mouthOpen }) {
   context.fillStyle = HAIR;
   context.fill();
 
-  // a bun on each side, so her silhouette is even
-  [
-    [122, 88],
-    [238, 88],
-  ].forEach(([cx, cy]) => {
+  // hair: a soft mass around the head, with a lock falling past each shoulder
+  context.beginPath();
+  context.ellipse(HEAD.cx, HEAD.cy - 2, 70, 74, 0, 0, TAU);
+  context.fillStyle = HAIR;
+  context.fill();
+
+  const drawLock = () => {
     context.beginPath();
-    context.arc(cx, cy, 15, 0, TAU);
-    context.fillStyle = HAIR;
+    context.moveTo(121, 128);
+    context.bezierCurveTo(104, 176, 106, 214, 122, 240);
+    context.quadraticCurveTo(130, 252, 143, 241);
+    context.bezierCurveTo(128, 214, 122, 176, 128, 136);
+    context.closePath();
     context.fill();
-    context.beginPath();
-    context.arc(cx - 5, cy - 5, 5, 0, TAU);
-    context.fillStyle = "rgba(255, 255, 255, 0.12)";
-    context.fill();
-  });
+  };
+  drawLock();
+  context.save();
+  context.translate(360, 0);
+  context.scale(-1, 1);
+  drawLock();
+  context.restore();
 
   // face
   context.save();
@@ -316,22 +375,30 @@ function drawHead(context, { blink, mouthOpen }) {
   context.lineWidth = 2.4;
   context.stroke();
 
-  // fringe: soft and side-swept, so the forehead stays open
+  // fringe: a side part on the right, sweeping across the forehead
   context.beginPath();
-  context.moveTo(121, 134);
-  context.quadraticCurveTo(124, 80, 180, 77);
-  context.quadraticCurveTo(238, 80, 239, 134);
-  context.quadraticCurveTo(230, 108, 206, 103);
-  context.quadraticCurveTo(188, 116, 164, 105);
-  context.quadraticCurveTo(139, 103, 121, 134);
+  context.moveTo(122, 136);
+  context.bezierCurveTo(120, 92, 150, 74, 182, 76);
+  context.bezierCurveTo(212, 78, 236, 96, 238, 136);
+  context.quadraticCurveTo(228, 110, 206, 106);
+  context.quadraticCurveTo(176, 122, 146, 108);
+  context.quadraticCurveTo(130, 106, 122, 136);
   context.closePath();
   context.fillStyle = HAIR;
   context.fill();
 
-  // one strand of light across the fringe
+  // the part line
   context.beginPath();
-  context.moveTo(150, 96);
-  context.quadraticCurveTo(176, 84, 200, 92);
+  context.moveTo(204, 78);
+  context.quadraticCurveTo(212, 96, 214, 112);
+  context.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  context.lineWidth = 2;
+  context.stroke();
+
+  // strands of light across the sweep
+  context.beginPath();
+  context.moveTo(146, 100);
+  context.quadraticCurveTo(176, 86, 202, 92);
   context.strokeStyle = HAIR_LIGHT;
   context.lineWidth = 5;
   context.lineCap = "round";
@@ -348,8 +415,8 @@ function drawHead(context, { blink, mouthOpen }) {
     context.fill();
   });
 
-  drawEye(context, 157, blink);
-  drawEye(context, 203, blink);
+  drawEye(context, 157, blink, -1);
+  drawEye(context, 203, blink, 1);
 
   // eyebrows: soft arcs, well above the eyes
   context.strokeStyle = "rgba(8, 20, 32, 0.7)";
