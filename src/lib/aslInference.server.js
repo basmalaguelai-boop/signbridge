@@ -81,14 +81,17 @@ export async function probeBackend() {
       return { configured: true, reachable: true, ready: false, reason: `the service answered ${response.status}` };
     }
     const body = await response.json();
+    // The live landmark path needs its own checkpoint, so it reports its own
+    // readiness. A loaded video-translation module does not make it ready.
+    const landmark = body?.modules?.isolated;
     return {
       configured: true,
       reachable: true,
-      ready: Boolean(body?.ready),
-      model: body?.model ? String(body.model).slice(0, 60) : null,
-      vocabulary: Number(body?.vocabulary) || 0,
-      fingerspelling: Boolean(body?.fingerspelling),
-      reason: String(body?.reason || "").slice(0, 160),
+      ready: Boolean(body?.landmark_ready),
+      model: landmark?.model ? String(landmark.model).slice(0, 60) : null,
+      vocabulary: 0,
+      fingerspelling: body?.modules?.fingerspell?.state === "loaded",
+      reason: String(body?.landmark_reason || body?.reason || "").slice(0, 160),
     };
   } catch (error) {
     return {

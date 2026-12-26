@@ -1,14 +1,7 @@
-# Training and dataset ingestion. Kept apart from requirements.txt so the
-# inference image stays small and the serving container needs no GPU stack.
+# Training and dataset ingestion only. The inference image installs
+# requirements.txt; this file is for scripts that train or prepare data on a
+# separate machine.
 -r requirements.txt
-torch==2.5.1
-torchvision==0.20.1
-mediapipe==0.10.20
-opencv-python-headless==4.10.0.84
-decord==0.6.0
-pandas==2.2.3
-pyarrow==18.1.0
-scikit-learn==1.6.0
-sacrebleu==2.4.3
-jiwer==3.1.0
-tqdm==4.67.1
+scikit-learn==1.5.2
+pyyaml==6.0.2
+tqdm==4.66.5
