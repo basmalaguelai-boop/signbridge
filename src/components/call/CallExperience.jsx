@@ -18,6 +18,7 @@ import { base44 } from "@/api/base44Client";
 import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
+import TranslationPanel from "@/components/call/TranslationPanel";
 import SentenceTranscript from "@/components/call/SentenceTranscript";
 import LiveSpelling from "@/components/call/LiveSpelling";
 import MeetControl from "@/components/call/MeetControl";
@@ -258,6 +259,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     overlayRef: selfOverlayRef,
     active: reading,
     mode,
+    roomCode: code,
     // A read sign joins the sentence being built instead of firing a line of its own;
     // spelled letters join the word in progress, without spaces.
     onWord: (word) => {
@@ -281,6 +283,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     videoRef: peerVideoRef,
     active: role === "hearing" && Boolean(remoteStream),
     mode: "signs",
+    roomCode: code,
     onWord: (word) => {
       // When the person in front of you is on the signing side, their own device
       // already sends what they sign — reading it here too would double it.
@@ -478,6 +481,10 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
               mode={mode}
               onModeChange={setMode}
             />
+          )}
+
+          {role && (
+            <TranslationPanel lines={captions} confidence={readout?.confidence} roomCode={code} />
           )}
 
           {role === "deaf" && (

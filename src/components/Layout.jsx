@@ -4,6 +4,7 @@ import SignBridgeMark from "@/components/SignBridgeMark";
 const NAV = [
   { to: "/", label: "Home" },
   { to: "/vocabulary", label: "Vocabulary" },
+  { to: "/recognition", label: "Recognition" },
   { to: "/about", label: "About" },
   { to: "/submission", label: "Write-up" },
 ];
