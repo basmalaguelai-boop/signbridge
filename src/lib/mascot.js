@@ -465,20 +465,6 @@ function drawHead(context, { blink, mouthOpen }) {
   context.lineWidth = 2;
   context.stroke();
 
-  // a strand of light along each sweep
-  context.strokeStyle = HAIR_LIGHT;
-  context.lineWidth = 4;
-  context.lineCap = "round";
-  [
-    [140, 116, 176, 88],
-    [220, 116, 186, 88],
-  ].forEach(([x1, y1, x2, y2]) => {
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.quadraticCurveTo((x1 + x2) / 2 - 6, (y1 + y2) / 2, x2, y2);
-    context.stroke();
-  });
-
   // cheeks
   context.fillStyle = CHEEK;
   [
