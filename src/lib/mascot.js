@@ -376,68 +376,51 @@ function drawHead(context, { blink, mouthOpen }) {
   context.fillRect(0, 0, DESIGN_W, 162);
   context.restore();
 
-  // Long hair: one soft wave beside each side of the face, falling over the
-  // shoulder and curling at the end. It stays outside the jaw, so no dark
-  // shape ever sits under the chin.
-  const drawWave = () => {
+  // A plait down each side, one over each shoulder, falling just outside the
+  // jaw so no dark shape ever sits under the chin.
+  const drawBraid = (flip) => {
+    const segments = [
+      [244, 154, 0.4],
+      [250, 176, -0.4],
+      [245, 198, 0.4],
+      [251, 220, -0.4],
+      [246, 242, 0.4],
+      [252, 264, -0.4],
+      [248, 286, 0.3],
+    ];
+    context.fillStyle = HAIR;
+    segments.forEach(([bx, by, angle], index) => {
+      context.save();
+      context.translate(flip ? DESIGN_W - bx : bx, by);
+      context.rotate(flip ? -angle : angle);
+      context.beginPath();
+      context.ellipse(0, 0, 14, 11, 0, 0, TAU);
+      context.fill();
+      if (index % 2 === 0) {
+        context.beginPath();
+        context.ellipse(flip ? 2 : -2, -2, 9, 5, 0, Math.PI * 0.1, Math.PI * 1.1);
+        context.strokeStyle = HAIR_LIGHT;
+        context.lineWidth = 2.4;
+        context.stroke();
+      }
+      context.restore();
+    });
+
+    // the tie at the end of the plait
+    const tx = flip ? DESIGN_W - 248 : 248;
+    const out = flip ? -8 : 8;
+    roundRect(context, tx - 8, 294, 16, 9, 4.5);
+    context.fillStyle = TRIM;
+    context.fill();
     context.beginPath();
-    context.moveTo(112, 120);
-    context.bezierCurveTo(98, 166, 99, 224, 95, 262);
-    context.bezierCurveTo(92, 288, 106, 302, 122, 292);
-    context.bezierCurveTo(110, 283, 103, 272, 105, 256);
-    context.bezierCurveTo(110, 214, 111, 176, 117, 140);
-    context.closePath();
+    context.moveTo(tx, 303);
+    context.quadraticCurveTo(tx + out, 316, tx, 324);
+    context.quadraticCurveTo(tx - out, 316, tx, 303);
+    context.fillStyle = HAIR;
     context.fill();
   };
-  drawWave();
-
-  // a plait falling over her other shoulder
-  const braid = [
-    [240, 154, 0.4],
-    [246, 176, -0.4],
-    [241, 198, 0.4],
-    [247, 220, -0.4],
-    [242, 242, 0.4],
-    [248, 264, -0.4],
-    [244, 286, 0.3],
-  ];
-  context.fillStyle = HAIR;
-  braid.forEach(([bx, by, angle], index) => {
-    context.save();
-    context.translate(bx, by);
-    context.rotate(angle);
-    context.beginPath();
-    context.ellipse(0, 0, 14, 11, 0, 0, TAU);
-    context.fill();
-    if (index % 2 === 0) {
-      context.beginPath();
-      context.ellipse(-2, -2, 9, 5, 0, Math.PI * 0.1, Math.PI * 1.1);
-      context.strokeStyle = HAIR_LIGHT;
-      context.lineWidth = 2.4;
-      context.stroke();
-    }
-    context.restore();
-  });
-
-  // the tie at the end of the plait
-  roundRect(context, 236, 294, 16, 9, 4.5);
-  context.fillStyle = TRIM;
-  context.fill();
-  context.beginPath();
-  context.moveTo(244, 303);
-  context.quadraticCurveTo(252, 316, 244, 324);
-  context.quadraticCurveTo(236, 316, 244, 303);
-  context.fillStyle = HAIR;
-  context.fill();
-
-  // a soft lock of light down each wave
-  context.strokeStyle = HAIR_LIGHT;
-  context.lineWidth = 3;
-  context.lineCap = "round";
-  context.beginPath();
-  context.moveTo(110, 148);
-  context.bezierCurveTo(104, 190, 104, 232, 102, 264);
-  context.stroke();
+  drawBraid(false);
+  drawBraid(true);
 
   // face
   context.save();
