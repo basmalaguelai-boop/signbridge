@@ -50,17 +50,17 @@ function HomePage() {
       <div className="mx-auto flex w-full max-w-[720px] flex-col items-center px-4 py-14 text-center sm:px-6 lg:py-20">
         <SignBridgeMark className="h-14 w-14" />
 
-        <h1 className="mt-6 text-5xl font-extrabold leading-[1.02] tracking-tight text-foreground sm:text-[64px]">
-          SignBridge
+        <h1 className="mt-6 font-display text-[52px] font-semibold leading-[0.95] tracking-[-0.025em] text-foreground sm:text-[70px]">
+          Sign<span className="italic text-pop">Bridge</span>
         </h1>
-        <p className="mt-3 font-heading text-lg font-semibold text-primary sm:text-xl">
+        <p className="mt-2 max-w-xl font-script text-[26px] font-semibold leading-tight text-pop sm:text-[32px]">
           Two-way sign language calls for deaf and hearing people
         </p>
-        <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
+        <p className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted-foreground sm:text-base">
           Your hands become text, and their speech becomes signs performed by Nour. No installation, no account to join.
         </p>
 
-        <p className="eyebrow mt-9">How do you communicate?</p>
+        <p className="mt-9 font-script text-2xl text-foreground/65">How do you communicate?</p>
         <div className="mt-3 grid w-full gap-3 sm:grid-cols-2">
           {MODES.map(({ id, icon: Icon, title, body }) => {
             const selected = role === id;
@@ -72,18 +72,18 @@ function HomePage() {
                 aria-pressed={selected}
                 className={`rounded-3xl border p-4 text-left transition-colors sm:p-5 ${
                   selected
-                    ? "border-primary bg-primary/10"
-                    : "border-border bg-card hover:border-primary/50 hover:bg-primary/5"
+                    ? "border-pop bg-pop/[0.07]"
+                    : "border-border bg-card hover:border-pop/40 hover:bg-pop/[0.03]"
                 }`}
               >
                 <span
                   className={`grid h-10 w-10 place-items-center rounded-xl ${
-                    selected ? "bg-primary text-primary-foreground" : "bg-secondary text-foreground"
+                    selected ? "bg-pop text-pop-foreground" : "bg-secondary text-foreground"
                   }`}
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span className="mt-3 block font-heading text-base font-bold text-foreground">{title}</span>
+                <span className="mt-3 block font-display text-lg font-semibold text-foreground">{title}</span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">{body}</span>
               </button>
             );
@@ -93,7 +93,7 @@ function HomePage() {
         <button
           type="button"
           onClick={startCall}
-          className="mt-7 flex h-12 items-center gap-2 rounded-full bg-primary px-7 font-heading text-base font-bold text-primary-foreground transition-transform hover:-translate-y-0.5"
+          className="mt-7 flex h-12 items-center gap-2 rounded-full bg-pop px-7 font-heading text-base font-bold text-pop-foreground shadow-[0_16px_32px_-18px_rgba(160,20,70,0.9)] transition-transform hover:-translate-y-0.5"
         >
           <Video className="h-5 w-5" aria-hidden="true" />
           Start a call

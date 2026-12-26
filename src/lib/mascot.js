@@ -5,9 +5,9 @@
 // are never drawn by hand — so the same code that reads signs also performs them.
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
-const SKIN = "#f8d3b1";
-const SKIN_SHADE = "#e0a481";
-const HAND_EDGE = "#c98c68";
+const SKIN = "#f4ddca";
+const SKIN_SHADE = "#dfbca6";
+const HAND_EDGE = "#c6a690";
 const HOODIE = "#12766f";
 const HOODIE_DEEP = "#0b5a55";
 const HOODIE_LIGHT = "#1b948b";
@@ -17,7 +17,7 @@ const HAIR_LIGHT = "#5c3b26";
 const INK = "#14202b";
 const EYE = "#fff8ef";
 const IRIS = "#5a3520";
-const CHEEK = "rgba(226, 118, 92, 0.3)";
+const CHEEK = "rgba(214, 132, 132, 0.26)";
 const SHOE = "#1b2a36";
 
 const DESIGN_W = 360;
@@ -380,7 +380,7 @@ function drawHead(context, { blink, mouthOpen }) {
   context.beginPath();
   context.moveTo(177, 162);
   context.quadraticCurveTo(181, 168, 184, 166);
-  context.strokeStyle = "rgba(224, 164, 129, 0.9)";
+  context.strokeStyle = "rgba(228, 197, 178, 0.9)";
   context.lineWidth = 3;
   context.stroke();
 
