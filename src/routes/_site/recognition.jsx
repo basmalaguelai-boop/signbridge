@@ -26,23 +26,25 @@ export const Route = createFileRoute("/_site/recognition")({
 });
 
 const OPERATIONAL = [
-  "Real-time hand landmarks and letter reading in the browser (MediaPipe, on-device).",
-  "Continuous sign segmentation: a reading is confirmed over several frames, with a cooldown against repeats.",
-  "ASL-aware interpretation of a gloss sequence into one natural sentence, translated to English, French or Arabic.",
-  "Confidence on every reading, with uncertain glosses kept visible instead of being guessed away.",
+  "Hand landmarks read in the browser (MediaPipe, on-device), both hands at once.",
+  "Continuous windowed recognition: a 96-frame window goes to the trained model and comes back as timed signs, each with a confidence.",
+  "Sign boundaries, transition rejection and repeat suppression in the CTC decoder — no stopping after each word.",
+  "Left-handed signers mirrored into the same space, and signing speed normalised away.",
+  "ASL-aware interpretation of the gloss sequence into one natural English sentence, with uncertain glosses kept visible.",
   "Correction intake with explicit consent, and a human review queue.",
 ];
 
 const NEEDS_DATA = [
-  "Trained temporal recognition of dynamic, two-handed and body-located signs.",
-  "Validation on unseen signers, lighting and camera angles.",
-  "Dataset import (ASL Citizen, WLASL, How2Sign, OpenASL, ASL-LEX 2.0, Google Fingerspelling, ASL STEM Wiki) — licences must be checked per dataset before any use.",
+  "Trained weights: the inference service (ml-backend/) ships with none until a licensed dataset is ingested and trained.",
+  "Dataset ingestion, one adapter per dataset (ASL Citizen, WLASL, How2Sign, OpenASL, ASL-LEX 2.0, Google Fingerspelling, ASL STEM Wiki), each behind its own licence acceptance.",
+  "Validation on unseen signers, lighting, camera angles and signing speeds.",
 ];
 
 const EXPERIMENTAL = [
-  "The 13 bundled whole signs: hand-authored shapes, not a trained classifier.",
+  "The bundled on-device fallback: 13 hand-authored whole signs, used only when the trained model is not connected.",
   "Fingerspelling: read from hand-authored letter references, improved by teaching the camera.",
   "Sentence construction from rough glosses: an LLM layer, so it can misread an unclear gloss.",
+  "Facial grammar: questions, negation and role shift are resolved from glosses, not from the face.",
   "Anything medical or emergency: never treated as reliable without a human interpreter.",
 ];
 
@@ -70,6 +72,7 @@ function RecognitionDashboard() {
   const count = (status) => overview.status.find((row) => row.status === status)?.count || 0;
   const total = overview.status.reduce((sum, row) => sum + (row.count || 0), 0);
   const deployed = overview.models.find((model) => model.status === "deployed");
+  const health = overview.backend?.health || null;
   const categoryCount = Object.fromEntries(overview.categories.map((row) => [row.category, row.count]));
 
   return (
@@ -127,16 +130,19 @@ function RecognitionDashboard() {
           {deployed?.notes && <p className="mt-4 text-xs leading-relaxed text-muted-foreground">{deployed.notes}</p>}
 
           <div className="mt-5 rounded-2xl border border-dashed border-border bg-secondary/40 p-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">External inference</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">Trained model</p>
             <p className="mt-1 text-sm text-foreground">
-              {overview.backend?.configured
-                ? `Connected to ${overview.backend.url}`
-                : "Not connected — the app reads only its bundled model"}
+              {health?.ready
+                ? `Serving ${health.model || "the model"} · ${health.vocabulary || 0} signs · ${overview.backend.url}`
+                : overview.backend?.configured
+                  ? `Connected to ${overview.backend.url}, not serving${health?.reason ? ` — ${health.reason}` : ""}`
+                  : "Not connected — readings come from the bundled on-device model only"}
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              A trained temporal model runs outside Base44. Set ASL_INFERENCE_URL and ASL_INFERENCE_KEY in the app's
-              secrets to route readings through it; the app expects a POST of the landmark window and a gloss with a
-              confidence back.
+              The deployable service lives in <span className="font-mono">ml-backend/</span>: FastAPI, a temporal
+              CTC model over 21 landmarks per hand, dataset ingestion and training scripts, a Dockerfile. Deploy it,
+              then set ASL_INFERENCE_URL and ASL_INFERENCE_KEY in the app's secrets. It reports itself not ready until
+              trained weights exist, and this page repeats that rather than showing a number.
             </p>
           </div>
         </section>

@@ -32,10 +32,12 @@ import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
 import LetterCalibrate from "@/components/call/LetterCalibrate";
 import PeerSignReader from "@/components/call/PeerSignReader";
+import StreamStatus from "@/components/call/StreamStatus";
 import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
+import useAslStream from "@/hooks/useAslStream";
 import useSignQueue from "@/hooks/useSignQueue";
 import useSpellToWords from "@/hooks/useSpellToWords";
 import { groupCaptions } from "@/lib/captionGroups";
@@ -98,6 +100,20 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   // reads "HELLO" instead of "H E L L O".
   const sendMySign = useSpellToWords((word) => pushCaption(word, "sign"), setMySpelling);
   const sendTheirSign = useSpellToWords((word) => pushCaption(word, "sign"));
+
+  // The trained model, when the inference service is connected and serving. It
+  // reads a window rather than a single frame, so it carries the dynamic and
+  // two-handed signs the bundled model cannot; the bundled model stays as the
+  // fallback for when it is not connected.
+  const stream = useAslStream({
+    active: role === "deaf" && reading && Boolean(localStream),
+    dominance: "right",
+    onSigns: (signs) => {
+      for (const sign of signs) {
+        if (sign.gloss) sendMySign(sign.gloss);
+      }
+    },
+  });
 
   // The side of the call this person is on: the address bar wins, then the
   // choice remembered on this device.
@@ -260,6 +276,9 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     active: reading,
     mode,
     roomCode: code,
+    // The trained model sees the whole window, so it reads the signing; the
+    // bundled per-frame classifier would only double every caption.
+    onFrame: stream.push,
     // A read sign joins the sentence being built instead of firing a line of its own;
     // spelled letters join the word in progress, without spaces.
     onWord: (word) => {
@@ -269,6 +288,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
         setDraft((previous) => `${previous}${word}`.slice(0, 40));
         return;
       }
+      if (stream.enabled) return;
       sendMySign(word);
     },
   });
@@ -469,6 +489,8 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
 
         <aside className="space-y-3 pb-20 lg:w-[358px] lg:shrink-0 lg:overflow-y-auto lg:pb-2 lg:pr-1">
           {role === null && <RoleChoice onChoose={chooseRole} />}
+
+          {role === "deaf" && <StreamStatus stream={stream} />}
 
           {role === "deaf" && (
             <SignReaderPanel

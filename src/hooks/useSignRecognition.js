@@ -23,11 +23,22 @@ function recordReading(word, outcome, latencyMs, roomCode) {
   });
 }
 
-export default function useSignRecognition({ videoRef, overlayRef, active, onWord, mode = "signs", roomCode = "" }) {
+export default function useSignRecognition({
+  videoRef,
+  overlayRef,
+  active,
+  onWord,
+  onFrame,
+  mode = "signs",
+  roomCode = "",
+}) {
   const [status, setStatus] = useState("idle"); // idle | loading | reading | error
   const [readout, setReadout] = useState(EMPTY_READOUT);
   const [error, setError] = useState("");
   const onWordRef = useRef(onWord);
+  // Every processed frame can be handed to the trained model, which needs the
+  // window rather than one frame. The bundled model still answers per frame.
+  const onFrameRef = useRef(onFrame);
   // The last hand read off this video, so it can be taught as a letter.
   const handRef = useRef(null);
   const roomRef = useRef(roomCode);
@@ -35,6 +46,10 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
   useEffect(() => {
     onWordRef.current = onWord;
   }, [onWord]);
+
+  useEffect(() => {
+    onFrameRef.current = onFrame;
+  }, [onFrame]);
 
   useEffect(() => {
     roomRef.current = roomCode;
@@ -98,6 +113,7 @@ export default function useSignRecognition({ videoRef, overlayRef, active, onWor
         const { right, left } = splitHands(result);
         handRef.current = right || left || null;
         drawOverlay(overlayRef?.current, video, [right, left]);
+        onFrameRef.current?.({ left, right, time: now });
 
         if (!right && !left) {
           segmentStart = 0;

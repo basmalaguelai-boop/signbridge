@@ -4,11 +4,9 @@ import { AlertTriangle, Languages, Loader2 } from "lucide-react";
 import { interpretSigns } from "@/lib/recognition-fns";
 import { useAuth } from "@/lib/AuthContext";
 
-const LANGUAGES = [
-  { id: "en", label: "English", dir: "ltr" },
-  { id: "fr", label: "Français", dir: "ltr" },
-  { id: "ar", label: "العربية", dir: "rtl" },
-];
+// English only in this phase: the effort belongs in recognising what was signed,
+// not in translating the result again, so the panel offers no other output.
+const ENGLISH = { id: "en", label: "English", dir: "ltr" };
 
 const SAFETY_NOTE = {
   medical: "Health topic — this reading is not reliable enough to act on. Use a qualified interpreter.",
@@ -24,22 +22,10 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
   const interpret = useServerFn(interpretSigns);
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
 
-  const [language, setLanguage] = useState("en");
   const [result, setResult] = useState(null);
   const [state, setState] = useState("idle"); // idle | reading | error
   const [error, setError] = useState("");
   const historyRef = useRef([]);
-
-  // The reader's own language, remembered between calls.
-  useEffect(() => {
-    const saved = window.localStorage.getItem("signbridge.language");
-    if (saved && LANGUAGES.some((item) => item.id === saved)) setLanguage(saved);
-  }, []);
-
-  const chooseLanguage = (next) => {
-    setLanguage(next);
-    window.localStorage.setItem("signbridge.language", next);
-  };
 
   const signed = lines.filter((line) => line.source === "sign");
   const signature = signed.map((line) => line.text).join(" · ");
@@ -54,7 +40,7 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
         const next = await interpret({
           data: {
             lines: signed.slice(-6).map((line) => ({ text: line.text, confidence: confidence ?? undefined })),
-            language,
+            language: ENGLISH.id,
             context: historyRef.current.slice(-3),
           },
         });
@@ -70,9 +56,9 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
     return () => clearTimeout(timer);
     // `signature` stands in for the lines: it only changes when the glosses do.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature, language, isAuthenticated]);
+  }, [signature, isAuthenticated]);
 
-  const active = LANGUAGES.find((item) => item.id === language) || LANGUAGES[0];
+  const active = ENGLISH;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -81,29 +67,13 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
           <Languages className="h-4 w-4 text-sign" aria-hidden="true" />
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Live translation</p>
         </div>
-        <div className="flex items-center gap-1">
-          {LANGUAGES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => chooseLanguage(item.id)}
-              aria-pressed={language === item.id}
-              className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                language === item.id
-                  ? "bg-sign text-sign-foreground"
-                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <span className="rounded-full bg-sign/12 px-2.5 py-1 text-[11px] font-semibold text-foreground">English</span>
       </div>
 
       <div className="px-4 py-4 sm:px-5">
         {!isAuthenticated && !isLoadingAuth && (
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-xs text-muted-foreground">Sign in to have signs translated into your language.</p>
+            <p className="text-xs text-muted-foreground">Sign in to have signs translated into English.</p>
             <button
               type="button"
               onClick={navigateToLogin}
@@ -116,7 +86,7 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
 
         {isAuthenticated && !signature && (
           <p className="text-xs leading-relaxed text-muted-foreground">
-            The signed side of the call appears here as a sentence in {active.label}, as it is signed.
+            The signed side of the call appears here as an English sentence, as it is signed.
           </p>
         )}
 
@@ -132,11 +102,6 @@ export default function TranslationPanel({ lines = [], confidence = null, roomCo
             {result && (
               <div dir={active.dir} className={active.dir === "rtl" ? "text-right" : ""}>
                 <p className="caption-text">{result.translation || result.sentence}</p>
-                {language !== "en" && result.sentence && (
-                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground" dir="ltr">
-                    signed meaning: {result.sentence}
-                  </p>
-                )}
               </div>
             )}
 

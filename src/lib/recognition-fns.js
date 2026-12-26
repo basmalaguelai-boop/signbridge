@@ -7,7 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth-middleware";
-import { backendStatus } from "@/lib/aslInference.server";
+import { backendStatus, probeBackend } from "@/lib/aslInference.server";
 import { allEntries } from "@/lib/asl/vocabulary";
 
 // The vocabulary the app ships with, with any stored entry laid over it. A
@@ -29,7 +29,9 @@ const tally = (entries, field) => {
   return counts;
 };
 
-const LANGUAGES = ["en", "fr", "ar"];
+// English is the only output language in this phase: the effort belongs in
+// recognising what was signed, not in translating the result further.
+const LANGUAGES = ["en"];
 
 const median = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
@@ -91,7 +93,7 @@ export const getRecognitionOverview = createServerFn({ method: "GET" }).handler(
     models,
     pendingCorrections: pending,
     performance,
-    backend: backendStatus(),
+    backend: { ...backendStatus(), health: await probeBackend() },
   };
 });
 
