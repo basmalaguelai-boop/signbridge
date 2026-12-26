@@ -9,6 +9,7 @@ import SentenceTranscript from "@/components/call/SentenceTranscript";
 import LiveSpelling from "@/components/call/LiveSpelling";
 import MeetControl from "@/components/call/MeetControl";
 import SigningTile from "@/components/call/SigningTile";
+import SidebarFold from "@/components/call/SidebarFold";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
 import RoomShare from "@/components/call/RoomShare";
 import StageInvite from "@/components/call/StageInvite";
@@ -466,8 +467,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             />
           )}
 
-          {role === "deaf" && <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} />}
-
           {role === "deaf" && (
             <SpeechToSignPanel
               onCaption={pushCaption}
@@ -479,15 +478,28 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           )}
 
           {role === "deaf" && (
-            <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
+            <SidebarFold title="Teach the camera your hand" summary="show a letter, press learn">
+              <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} compact />
+            </SidebarFold>
           )}
 
-          <CaptionStrip
-            lines={captions}
-            emptyText="Captions appear here: your signs on one side, their speech on the other."
-          />
+          {role === "deaf" && (
+            <SidebarFold title="Your sentence" summary="type a line by hand, then Say it">
+              <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} compact />
+            </SidebarFold>
+          )}
 
-          <SentenceTranscript roomCode={code} lines={captions} />
+          <SidebarFold title="Live captions" summary="both directions, in one strip">
+            <CaptionStrip
+              lines={captions}
+              emptyText="Captions appear here: your signs on one side, their speech on the other."
+              compact
+            />
+          </SidebarFold>
+
+          <SidebarFold title="Full sentences" summary="the assistant joins the signs as they come">
+            <SentenceTranscript roomCode={code} lines={captions} compact />
+          </SidebarFold>
 
           {role === "hearing" && (
             <PeerSignReader
@@ -501,7 +513,9 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 
           {code ? (
-            <RoomShare code={code} />
+            <SidebarFold title="This room" summary={`code ${code} · share the link`}>
+              <RoomShare code={code} compact />
+            </SidebarFold>
           ) : (
             <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
               <h2 className="text-sm font-semibold text-foreground">Start or join a call</h2>

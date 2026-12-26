@@ -6,19 +6,21 @@ const SOURCE_STYLE = {
   speech: { label: "speech", className: "border-primary/50 bg-primary/15 text-violet-300" },
 };
 
-export default function CaptionStrip({ lines = [], emptyText, className = "" }) {
+export default function CaptionStrip({ lines = [], emptyText, className = "", compact = false }) {
   const visible = groupCaptions(lines, 3);
 
   return (
     <section
       aria-live="polite"
       aria-label="Live captions"
-      className={cn("rounded-2xl border border-border bg-card p-4 sm:p-5", className)}
+      className={cn(compact ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5", className)}
     >
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="eyebrow">Live captions</h2>
-        <span className="text-[11px] font-medium text-muted-foreground">Both directions, in one strip</span>
-      </div>
+      {!compact && (
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="eyebrow">Live captions</h2>
+          <span className="text-[11px] font-medium text-muted-foreground">Both directions, in one strip</span>
+        </div>
+      )}
 
       {visible.length === 0 ? (
         <p className="text-[17px] leading-relaxed text-muted-foreground">{emptyText}</p>

@@ -4,7 +4,7 @@ import { suggestionsFor } from "@/lib/phrases";
 
 // The signing side's mouth: signs land in the draft, suggestion chips finish the
 // sentence, quick phrases send a whole line. Nothing is sent until "Say it".
-export default function SayPanel({ draft, onDraftChange, onSay }) {
+export default function SayPanel({ draft, onDraftChange, onSay, compact = false }) {
   const tokens = draft.trim().split(/\s+/).filter(Boolean);
   const suggestions = suggestionsFor(draft);
 
@@ -20,16 +20,18 @@ export default function SayPanel({ draft, onDraftChange, onSay }) {
   };
 
   return (
-    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-sm font-semibold text-foreground">Your sentence</h2>
-          <p className="mt-1 text-xs text-muted-foreground">signs go out on their own; typed words collect here</p>
-        </div>
+    <section className={compact ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"}>
+      <div className={compact ? "flex justify-end" : "flex items-start justify-between gap-3"}>
+        {!compact && (
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">Your sentence</h2>
+            <p className="mt-1 text-xs text-muted-foreground">signs go out on their own; typed words collect here</p>
+          </div>
+        )}
         <span className="font-mono text-[11px] text-muted-foreground">{tokens.length}/12</span>
       </div>
 
-      <div className="mt-3 min-h-[64px] rounded-xl border border-border bg-secondary/60 px-3 py-2.5">
+      <div className="mt-2 min-h-[64px] rounded-xl border border-border bg-secondary/60 px-3 py-2.5">
         {draft ? (
           <p className="text-[17px] leading-[1.5] font-medium tracking-tight text-foreground">{draft}</p>
         ) : (
