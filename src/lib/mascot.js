@@ -109,8 +109,8 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
     const finger = FINGERS[order];
     const [kx, ky] = points[finger[0]];
     const root = [
-      kx + (palmCentre[0] - kx) * 0.34,
-      ky + (palmCentre[1] - ky) * 0.34,
+      kx + (palmCentre[0] - kx) * 0.5,
+      ky + (palmCentre[1] - ky) * 0.5,
     ];
     const chain = [root, ...finger.map((index) => points[index])];
     const width = WIDTHS[finger[0]];
@@ -125,6 +125,15 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
     context.lineWidth = width;
     context.stroke();
   }
+
+  // A last pass of palm skin over the finger bases: it swallows the little
+  // outline each finger carries at its root, so the hand reads as one shape
+  // with fingers growing out of the palm, the way a hand actually looks.
+  context.shadowColor = "transparent";
+  smoothChain(context, palm);
+  context.closePath();
+  context.fillStyle = SKIN;
+  context.fill();
 
   context.restore();
 
