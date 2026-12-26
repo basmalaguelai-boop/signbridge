@@ -14,7 +14,7 @@ const HOODIE_DEEP = "#6d3fd6";
 const TRIM = "#ffb04a";
 const HAIR = "#3b2a4d";
 const INK = "#241a30";
-const CHEEK = "rgba(255, 138, 138, 0.45)";
+const CHEEK = "rgba(255, 124, 140, 0.52)";
 
 const DESIGN_W = 360;
 const DESIGN_H = 420;
@@ -215,12 +215,19 @@ function drawBody(context) {
 }
 
 function drawHead(context, { blink, mouthOpen }) {
-  const eyeY = 150;
+  const eyeY = 151;
 
   // neck
   context.fillStyle = SKIN;
   roundRect(context, 162, 196, 36, 26, 13);
   context.fill();
+
+  // A head drawn a touch larger than the body is what makes a character read
+  // cute, so everything above the neck grows around the head's own centre.
+  context.save();
+  context.translate(180, 148);
+  context.scale(1.1, 1.1);
+  context.translate(-180, -148);
 
   // head
   context.save();
@@ -250,27 +257,42 @@ function drawHead(context, { blink, mouthOpen }) {
   context.fill();
 
   [
-    [124, 84, 17],
-    [236, 84, 17],
+    [122, 82, 21],
+    [238, 82, 21],
   ].forEach(([cx, cy, radius]) => {
     context.beginPath();
     context.arc(cx, cy, radius, 0, Math.PI * 2);
     context.fillStyle = HAIR;
     context.fill();
     context.beginPath();
-    context.arc(cx - 5, cy - 5, 4, 0, Math.PI * 2);
-    context.fillStyle = "rgba(255, 255, 255, 0.14)";
+    context.arc(cx - 6, cy - 6, 4.6, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.16)";
     context.fill();
   });
 
-  // cheeks
+  // a small amber bow on one bun
+  context.save();
+  context.translate(241, 59);
+  context.fillStyle = TRIM;
+  [-1, 1].forEach((side) => {
+    context.beginPath();
+    context.ellipse(side * 10, 0, 11, 7.5, side * 0.45, 0, Math.PI * 2);
+    context.fill();
+  });
+  context.beginPath();
+  context.arc(0, 0, 5, 0, Math.PI * 2);
+  context.fillStyle = "#e2872c";
+  context.fill();
+  context.restore();
+
+  // cheeks: round and rosy
   context.fillStyle = CHEEK;
   [
-    [136, 174],
-    [224, 174],
+    [137, 170],
+    [223, 170],
   ].forEach(([cx, cy]) => {
     context.beginPath();
-    context.ellipse(cx, cy, 15, 8.5, 0, 0, Math.PI * 2);
+    context.ellipse(cx, cy, 17.5, 10, 0, 0, Math.PI * 2);
     context.fill();
   });
 
@@ -287,53 +309,56 @@ function drawHead(context, { blink, mouthOpen }) {
       return;
     }
     context.beginPath();
-    context.ellipse(x, eyeY, 9.5, 11, 0, 0, Math.PI * 2);
+    context.ellipse(x, eyeY, 12, 13.5, 0, 0, Math.PI * 2);
     context.fillStyle = INK;
     context.fill();
+    // one big highlight and one small glint: the spark of a cartoon eye
     context.beginPath();
-    context.arc(x - 3, eyeY - 4, 3.6, 0, Math.PI * 2);
+    context.arc(x - 4.2, eyeY - 5, 4.8, 0, Math.PI * 2);
     context.fillStyle = "#ffffff";
     context.fill();
     context.beginPath();
-    context.arc(x + 3.4, eyeY + 4, 1.7, 0, Math.PI * 2);
-    context.fillStyle = "rgba(255, 255, 255, 0.7)";
+    context.arc(x + 4.4, eyeY + 4.8, 2.2, 0, Math.PI * 2);
+    context.fillStyle = "rgba(255, 255, 255, 0.72)";
     context.fill();
   });
 
   // eyebrows: soft, so she reads friendly rather than surprised
-  context.strokeStyle = "rgba(59, 42, 77, 0.75)";
+  context.strokeStyle = "rgba(59, 42, 77, 0.7)";
   context.lineWidth = 3.4;
   [152, 208].forEach((x) => {
     context.beginPath();
-    context.moveTo(x - 11, eyeY - 24);
-    context.quadraticCurveTo(x, eyeY - 29, x + 11, eyeY - 24);
+    context.moveTo(x - 10, eyeY - 26);
+    context.quadraticCurveTo(x, eyeY - 32, x + 10, eyeY - 26);
     context.stroke();
   });
 
-  // mouth
+  // mouth: a small, open smile
   if (mouthOpen) {
     context.beginPath();
-    context.ellipse(180, 186, 13, 10, 0, 0, Math.PI * 2);
+    context.ellipse(180, 187, 14, 11.5, 0, 0, Math.PI * 2);
     context.fillStyle = "#8c3b32";
     context.fill();
     context.beginPath();
-    context.ellipse(180, 191, 7, 4, 0, 0, Math.PI * 2);
-    context.fillStyle = "#d9736b";
+    context.ellipse(180, 192.5, 8, 4.8, 0, 0, Math.PI * 2);
+    context.fillStyle = "#e88a86";
     context.fill();
     context.beginPath();
-    context.ellipse(180, 186, 13, 10, 0, 0, Math.PI * 2);
+    context.ellipse(180, 187, 14, 11.5, 0, 0, Math.PI * 2);
     context.strokeStyle = SKIN_LINE;
     context.lineWidth = 2.5;
     context.stroke();
   } else {
     context.beginPath();
     context.strokeStyle = INK;
-    context.lineWidth = 4;
+    context.lineWidth = 4.2;
     context.lineCap = "round";
-    context.moveTo(170, 182);
-    context.quadraticCurveTo(180, 193, 190, 182);
+    context.moveTo(167, 181);
+    context.quadraticCurveTo(180, 196, 193, 181);
     context.stroke();
   }
+
+  context.restore();
 }
 
 // A few four-point stars drifting around her while a word is being signed.
