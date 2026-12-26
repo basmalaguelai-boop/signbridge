@@ -117,9 +117,9 @@
   /* Deep ink stage behind Nour, so her panel reads as the same room as the app. */
   .mascot-stage {
     background:
-      radial-gradient(circle at 28% 8%, rgba(64, 132, 190, 0.28), transparent 58%),
-      radial-gradient(circle at 82% 86%, rgba(18, 122, 114, 0.34), transparent 62%),
-      linear-gradient(180deg, #16283a, #0b1723);
+      radial-gradient(circle at 28% 8%, rgba(96, 168, 220, 0.34), transparent 58%),
+      radial-gradient(circle at 82% 86%, rgba(30, 152, 142, 0.36), transparent 62%),
+      linear-gradient(180deg, #2c4c65, #1a3747);
   }
 
   .caption-text {
