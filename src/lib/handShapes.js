@@ -6,6 +6,10 @@
 // choose the closest preset; the drawing itself is fixed, rounded geometry: pill
 // fingers, a soft palm, a darker skin outline. That is what keeps a hand readable
 // at the size this panel shows it.
+//
+// A preset can also be seen edge-on (`edge`): the palm turned sideways, towards
+// her body, so we see the side of the hand instead of its face. That is how a
+// hand hangs when she is not signing.
 
 const DEG = Math.PI / 180;
 
@@ -16,19 +20,20 @@ const TRIM = "#7fe3d2";
 
 // fingers: thumb, index, middle, ring, pinky — 1 is straight, 0 is folded.
 // palmFront: 1 when the palm faces the viewer, 0 when the back of the hand does.
+// edge: 1 when the hand is turned sideways, so only its side is seen.
 export const HAND_SHAPES = {
-  rest: { fingers: [0.40, 0.34, 0.34, 0.34, 0.34], spread: 0.55, thumbAngle: -40, palmFront: 1 },
-  // Not signing: fingers softly curled, palm turned in towards her body, so we
-  // see the back of a relaxed hand rather than an open one waiting for a sign.
-  relaxed: { fingers: [0.45, 0.60, 0.62, 0.60, 0.55], spread: 0.35, thumbAngle: -44, palmFront: 0 },
-  flat: { fingers: [0.85, 1.00, 1.00, 1.00, 1.00], spread: 0.90, thumbAngle: -58, palmFront: 1 },
-  fist: { fingers: [0.15, 0.00, 0.00, 0.00, 0.00], spread: 0.10, thumbAngle: -26, palmFront: 1 },
-  point: { fingers: [0.30, 1.00, 0.05, 0.05, 0.05], spread: 0.15, thumbAngle: -32, palmFront: 0 },
-  cshape: { fingers: [0.60, 0.50, 0.50, 0.50, 0.50], spread: 0.60, thumbAngle: -48, palmFront: 1 },
-  lshape: { fingers: [1.00, 1.00, 0.05, 0.05, 0.05], spread: 0.20, thumbAngle: -74, palmFront: 0 },
-  v: { fingers: [0.20, 1.00, 1.00, 0.05, 0.05], spread: 0.70, thumbAngle: -28, palmFront: 0 },
-  thumbsup: { fingers: [1.00, 0.05, 0.05, 0.05, 0.05], spread: 0.10, thumbAngle: -10, palmFront: 1 },
-  pinch: { fingers: [0.55, 0.62, 0.62, 0.62, 0.62], spread: 0.35, thumbAngle: -44, palmFront: 1 },
+  rest: { fingers: [0.40, 0.34, 0.34, 0.34, 0.34], spread: 0.55, thumbAngle: -40, palmFront: 1, edge: 0 },
+  // Not signing: a soft, closed hand hanging at her side, palm turned in towards
+  // her body — we see the edge of the hand, not an open palm waiting for a sign.
+  relaxed: { fingers: [0.45, 0.60, 0.62, 0.60, 0.55], spread: 0.30, thumbAngle: -44, palmFront: 0, edge: 1 },
+  flat: { fingers: [0.85, 1.00, 1.00, 1.00, 1.00], spread: 0.90, thumbAngle: -58, palmFront: 1, edge: 0 },
+  fist: { fingers: [0.15, 0.00, 0.00, 0.00, 0.00], spread: 0.10, thumbAngle: -26, palmFront: 1, edge: 0 },
+  point: { fingers: [0.30, 1.00, 0.05, 0.05, 0.05], spread: 0.15, thumbAngle: -32, palmFront: 0, edge: 0 },
+  cshape: { fingers: [0.60, 0.50, 0.50, 0.50, 0.50], spread: 0.60, thumbAngle: -48, palmFront: 1, edge: 0 },
+  lshape: { fingers: [1.00, 1.00, 0.05, 0.05, 0.05], spread: 0.20, thumbAngle: -74, palmFront: 0, edge: 0 },
+  v: { fingers: [0.20, 1.00, 1.00, 0.05, 0.05], spread: 0.70, thumbAngle: -28, palmFront: 0, edge: 0 },
+  thumbsup: { fingers: [1.00, 0.05, 0.05, 0.05, 0.05], spread: 0.10, thumbAngle: -10, palmFront: 1, edge: 0 },
+  pinch: { fingers: [0.55, 0.62, 0.62, 0.62, 0.62], spread: 0.35, thumbAngle: -44, palmFront: 1, edge: 0 },
 };
 
 // Where each of the four fingers starts on the palm, how long it is and how far
@@ -108,6 +113,9 @@ export function resolveShape(measured) {
   let bestScore = Infinity;
 
   for (const shape of Object.values(HAND_SHAPES)) {
+    // The resting hand is not a sign: it is never chosen to read one.
+    if (shape === HAND_SHAPES.relaxed) continue;
+
     let score = 0;
     for (let index = 0; index < 5; index += 1) {
       const delta = shape.fingers[index] - measured.fingers[index];
@@ -134,6 +142,7 @@ export function blendShape(from, to, t) {
     spread: from.spread + (to.spread - from.spread) * t,
     thumbAngle: from.thumbAngle + (to.thumbAngle - from.thumbAngle) * t,
     palmFront: from.palmFront + (to.palmFront - from.palmFront) * t,
+    edge: (from.edge || 0) + ((to.edge || 0) - (from.edge || 0)) * t,
   };
 }
 
@@ -144,6 +153,10 @@ export function blendShape(from, to, t) {
  */
 export function drawCartoonHand(context, shape, { x, y, scale, flip = false, rotation = 0 }) {
   const [thumbExt, ...fingers] = shape.fingers;
+  const edge = Math.max(0, Math.min(1, shape.edge || 0));
+  // Turned sideways the hand narrows to its edge: the palm and fingers are drawn
+  // in a squeezed column, while the sleeve around the wrist keeps its width.
+  const narrow = 1 - 0.55 * edge;
 
   context.save();
   context.translate(x, y);
@@ -155,9 +168,13 @@ export function drawCartoonHand(context, shape, { x, y, scale, flip = false, rot
   context.lineJoin = "round";
 
   // A short skin wrist first, so the hand grows out of the sleeve.
-  roundRect(context, -0.30, -0.08, 0.60, 0.30, 0.14);
+  const stub = 0.60 * (1 - 0.3 * edge);
+  roundRect(context, -stub / 2, -0.08, stub, 0.30, 0.14);
   context.fillStyle = SKIN;
   context.fill();
+
+  context.save();
+  context.scale(narrow, 1);
 
   // The palm: a soft rounded shape, never a box.
   context.beginPath();
@@ -199,13 +216,14 @@ export function drawCartoonHand(context, shape, { x, y, scale, flip = false, rot
   for (const finger of all) pill(context, finger.from, finger.to, finger.width + OUTLINE_WIDTH * 2, OUTLINE);
   for (const finger of all) pill(context, finger.from, finger.to, finger.width, SKIN);
 
-  // Palm or back of the hand, told apart at a glance.
+  // Palm or back of the hand, told apart at a glance. Seen edge-on there is no
+  // palm to draw, so the creases fade out with it.
   context.strokeStyle = CREASE;
   context.lineWidth = 0.05;
   context.lineCap = "round";
 
-  if (shape.palmFront > 0.02) {
-    context.globalAlpha = 0.5 * shape.palmFront;
+  if (shape.palmFront > 0.02 && edge < 0.98) {
+    context.globalAlpha = 0.5 * shape.palmFront * (1 - edge);
     context.beginPath();
     context.moveTo(-0.30, -0.40);
     context.quadraticCurveTo(-0.04, -0.18, 0.20, -0.28);
@@ -217,6 +235,7 @@ export function drawCartoonHand(context, shape, { x, y, scale, flip = false, rot
   }
 
   context.globalAlpha = 1;
+  context.restore();
 
   // The hoodie cuff over the wrist: the hand is attached, not floating.
   roundRect(context, -0.38, -0.04, 0.76, 0.24, 0.11);
