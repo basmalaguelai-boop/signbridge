@@ -341,22 +341,26 @@ function drawHead(context, { blink, mouthOpen }) {
   roundRect(context, 164, 180, 32, 42, 15);
   context.fill();
 
-  // hair behind the head
+  // Hair behind the head, cut off at the cheek line: the skull is covered, but
+  // no dark mass ever hangs below the jaw, which is what read as a beard.
+  context.save();
   context.beginPath();
   context.ellipse(HEAD.cx, HEAD.cy - 2, 70, 74, 0, 0, TAU);
+  context.clip();
   context.fillStyle = HAIR;
-  context.fill();
+  context.fillRect(0, 0, DESIGN_W, 162);
+  context.restore();
 
   // Long hair: one soft wave beside each side of the face, falling over the
   // shoulder and curling at the end. It stays outside the jaw, so no dark
   // shape ever sits under the chin.
   const drawWave = () => {
     context.beginPath();
-    context.moveTo(117, 116);
-    context.bezierCurveTo(100, 164, 100, 224, 95, 262);
+    context.moveTo(112, 120);
+    context.bezierCurveTo(98, 166, 99, 224, 95, 262);
     context.bezierCurveTo(92, 288, 106, 302, 122, 292);
     context.bezierCurveTo(110, 283, 103, 272, 105, 256);
-    context.bezierCurveTo(117, 214, 119, 176, 125, 136);
+    context.bezierCurveTo(110, 214, 111, 176, 117, 140);
     context.closePath();
     context.fill();
   };
