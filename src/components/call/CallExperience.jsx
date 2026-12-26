@@ -1,29 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import {
-  Camera,
-  Check,
-  GraduationCap,
-  Hand,
-  Link2,
-  MessageSquare,
-  PhoneOff,
-  Plus,
-  QrCode,
-  Repeat,
-  Sparkles,
-  Video,
-} from "lucide-react";
+import { Camera, Check, Hand, Link2, MessageSquare, PhoneOff, Plus, Repeat, Video } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
 import CaptionAssistant from "@/components/call/CaptionAssistant";
-import TranslationPanel from "@/components/call/TranslationPanel";
 import SentenceTranscript from "@/components/call/SentenceTranscript";
 import LiveSpelling from "@/components/call/LiveSpelling";
 import MeetControl from "@/components/call/MeetControl";
 import SigningTile from "@/components/call/SigningTile";
-import SidebarFold from "@/components/call/SidebarFold";
 import SignTakeCoach from "@/components/coach/SignTakeCoach";
 import RoomShare from "@/components/call/RoomShare";
 import StageInvite from "@/components/call/StageInvite";
@@ -32,12 +17,10 @@ import SpeakPanel from "@/components/call/SpeakPanel";
 import SignReaderPanel from "@/components/call/SignReaderPanel";
 import LetterCalibrate from "@/components/call/LetterCalibrate";
 import PeerSignReader from "@/components/call/PeerSignReader";
-import StreamStatus from "@/components/call/StreamStatus";
 import SayPanel from "@/components/call/SayPanel";
 import SpeechToSignPanel from "@/components/sign/SpeechToSignPanel";
 import useCallRoom from "@/hooks/useCallRoom";
 import useSignRecognition from "@/hooks/useSignRecognition";
-import useAslStream from "@/hooks/useAslStream";
 import useSignQueue from "@/hooks/useSignQueue";
 import useSpellToWords from "@/hooks/useSpellToWords";
 import { groupCaptions } from "@/lib/captionGroups";
@@ -100,20 +83,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
   // reads "HELLO" instead of "H E L L O".
   const sendMySign = useSpellToWords((word) => pushCaption(word, "sign"), setMySpelling);
   const sendTheirSign = useSpellToWords((word) => pushCaption(word, "sign"));
-
-  // The trained model, when the inference service is connected and serving. It
-  // reads a window rather than a single frame, so it carries the dynamic and
-  // two-handed signs the bundled model cannot; the bundled model stays as the
-  // fallback for when it is not connected.
-  const stream = useAslStream({
-    active: role === "deaf" && reading && Boolean(localStream),
-    dominance: "right",
-    onSigns: (signs) => {
-      for (const sign of signs) {
-        if (sign.gloss) sendMySign(sign.gloss);
-      }
-    },
-  });
 
   // The side of the call this person is on: the address bar wins, then the
   // choice remembered on this device.
@@ -275,10 +244,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     overlayRef: selfOverlayRef,
     active: reading,
     mode,
-    roomCode: code,
-    // The trained model sees the whole window, so it reads the signing; the
-    // bundled per-frame classifier would only double every caption.
-    onFrame: stream.push,
     // A read sign joins the sentence being built instead of firing a line of its own;
     // spelled letters join the word in progress, without spaces.
     onWord: (word) => {
@@ -288,7 +253,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
         setDraft((previous) => `${previous}${word}`.slice(0, 40));
         return;
       }
-      if (stream.enabled) return;
       sendMySign(word);
     },
   });
@@ -303,7 +267,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
     videoRef: peerVideoRef,
     active: role === "hearing" && Boolean(remoteStream),
     mode: "signs",
-    roomCode: code,
     onWord: (word) => {
       // When the person in front of you is on the signing side, their own device
       // already sends what they sign — reading it here too would double it.
@@ -478,7 +441,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
           <LiveSpelling letters={mySpelling} />
 
           {lastCaption && (
-            <p className="pointer-events-none absolute bottom-3 left-[166px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
+            <p className="pointer-events-none absolute bottom-3 left-[196px] right-3 z-10 hidden rounded-xl bg-black/60 px-3 py-2 text-[15px] font-medium leading-snug text-white backdrop-blur sm:block sm:left-[244px]">
               <span className="mr-2 align-middle font-mono text-[10px] uppercase tracking-[0.14em] text-sign">
                 {SOURCE_LABEL[lastCaption.source] || lastCaption.source}
               </span>
@@ -489,8 +452,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
 
         <aside className="space-y-3 pb-20 lg:w-[358px] lg:shrink-0 lg:overflow-y-auto lg:pb-2 lg:pr-1">
           {role === null && <RoleChoice onChoose={chooseRole} />}
-
-          {role === "deaf" && <StreamStatus stream={stream} />}
 
           {role === "deaf" && (
             <SignReaderPanel
@@ -505,9 +466,7 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             />
           )}
 
-          {role && (
-            <TranslationPanel lines={captions} confidence={readout?.confidence} roomCode={code} />
-          )}
+          {role === "deaf" && <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} />}
 
           {role === "deaf" && (
             <SpeechToSignPanel
@@ -518,6 +477,17 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
               onSpeedChange={setSpeed}
             />
           )}
+
+          {role === "deaf" && (
+            <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} />
+          )}
+
+          <CaptionStrip
+            lines={captions}
+            emptyText="Captions appear here: your signs on one side, their speech on the other."
+          />
+
+          <SentenceTranscript roomCode={code} lines={captions} />
 
           {role === "hearing" && (
             <PeerSignReader
@@ -530,42 +500,9 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
 
           {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <p className="eyebrow px-4 pt-3 sm:px-5">Tools</p>
-            <div className="divide-y divide-border">
-              {role === "deaf" && (
-                <SidebarFold icon={GraduationCap} title="Teach the camera your hand" summary="show a letter, press learn">
-                  <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} compact />
-                </SidebarFold>
-              )}
-
-              {role === "deaf" && (
-                <SidebarFold icon={Hand} title="Your sentence" summary="type a line by hand, then Say it">
-                  <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} compact />
-                </SidebarFold>
-              )}
-
-              <SidebarFold icon={MessageSquare} title="Live captions" summary="both directions, in one strip">
-                <CaptionStrip
-                  lines={captions}
-                  emptyText="Captions appear here: your signs on one side, their speech on the other."
-                  compact
-                />
-              </SidebarFold>
-
-              <SidebarFold icon={Sparkles} title="Full sentences" summary="the assistant joins the signs as they come">
-                <SentenceTranscript roomCode={code} lines={captions} compact />
-              </SidebarFold>
-
-              {code && (
-                <SidebarFold icon={QrCode} title="This room" summary={`code ${code} · share the link`}>
-                  <RoomShare code={code} compact />
-                </SidebarFold>
-              )}
-            </div>
-          </div>
-
-          {!code && (
+          {code ? (
+            <RoomShare code={code} />
+          ) : (
             <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
               <h2 className="text-sm font-semibold text-foreground">Start or join a call</h2>
               <button

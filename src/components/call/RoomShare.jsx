@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Check, Copy, QrCode } from "lucide-react";
 
-export default function RoomShare({ code, compact = false }) {
+export default function RoomShare({ code }) {
   const [origin, setOrigin] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -22,18 +22,16 @@ export default function RoomShare({ code, compact = false }) {
   };
 
   return (
-    <section className={compact ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"}>
-      {!compact && (
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">This room</h2>
-            <p className="mt-1 text-xs text-muted-foreground">share the code or the link</p>
-          </div>
-          <QrCode className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">This room</h2>
+          <p className="mt-1 text-xs text-muted-foreground">share the code or the link</p>
         </div>
-      )}
+        <QrCode className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      </div>
 
-      <p className="mt-2 font-mono text-3xl font-medium tracking-[0.28em] text-foreground">{code}</p>
+      <p className="mt-4 font-mono text-3xl font-medium tracking-[0.28em] text-foreground">{code}</p>
 
       <div className="mt-4 flex items-center gap-2">
         <input

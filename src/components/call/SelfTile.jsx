@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 // The small "you" tile that floats on the stage, in the manner of a meeting app.
 export default function SelfTile({ videoRef, overlayRef, hasVideo = false, mode = null }) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/20 bg-[#0e1a22]">
+    <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-white/20 bg-[#2e1b12]">
       <video
         ref={videoRef}
         autoPlay

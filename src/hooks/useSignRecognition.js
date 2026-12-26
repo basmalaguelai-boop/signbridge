@@ -3,57 +3,20 @@ import { loadHandLandmarker, splitHands, drawOverlay } from "@/lib/mediapipe";
 import { classify, loadModel, SignVote } from "@/lib/classifier";
 import { buildVector } from "@/lib/signPoses";
 import { matchLetter } from "@/lib/letters";
-import { base44 } from "@/api/base44Client";
 
 const EMPTY_READOUT = { label: null, guess: null, confidence: 0, distance: null, rejected: false, hands: 0 };
 
-// Every confirmed reading is logged, so the numbers on the recognition page are
-// measured instead of claimed. Only the label, the confidence and the timing
-// leave the device — never landmarks, and never video.
-function recordReading(word, outcome, latencyMs, roomCode) {
-  base44.entities.RecognitionLog.create({
-    gloss: word,
-    confidence: Math.max(0, Math.min(1, outcome.confidence || 0)),
-    latencyMs: Math.round(Math.min(Math.max(latencyMs, 0), 60000)),
-    source: outcome.origin === "learned" ? "learned" : outcome.origin === "letter" ? "letter" : "sign",
-    status: outcome.rejected ? "unsupported" : (outcome.confidence || 0) < 0.6 ? "uncertain" : "accepted",
-    roomCode: roomCode || undefined,
-  }).catch(() => {
-    // A dropped reading must never interrupt signing.
-  });
-}
-
-export default function useSignRecognition({
-  videoRef,
-  overlayRef,
-  active,
-  onWord,
-  onFrame,
-  mode = "signs",
-  roomCode = "",
-}) {
+export default function useSignRecognition({ videoRef, overlayRef, active, onWord, mode = "signs" }) {
   const [status, setStatus] = useState("idle"); // idle | loading | reading | error
   const [readout, setReadout] = useState(EMPTY_READOUT);
   const [error, setError] = useState("");
   const onWordRef = useRef(onWord);
-  // Every processed frame can be handed to the trained model, which needs the
-  // window rather than one frame. The bundled model still answers per frame.
-  const onFrameRef = useRef(onFrame);
   // The last hand read off this video, so it can be taught as a letter.
   const handRef = useRef(null);
-  const roomRef = useRef(roomCode);
 
   useEffect(() => {
     onWordRef.current = onWord;
   }, [onWord]);
-
-  useEffect(() => {
-    onFrameRef.current = onFrame;
-  }, [onFrame]);
-
-  useEffect(() => {
-    roomRef.current = roomCode;
-  }, [roomCode]);
 
   useEffect(() => {
     if (!active) {
@@ -67,8 +30,6 @@ export default function useSignRecognition({
     let lastRun = 0;
     let lastPublish = 0;
     let lastLabel = null;
-    // When the hand currently in view first appeared: the segment's latency.
-    let segmentStart = 0;
     const spelling = mode === "spell";
     // A handshape is confirmed over a short window, whether it turns out to be a
     // learned sign or a letter of a spelled word.
@@ -113,10 +74,8 @@ export default function useSignRecognition({
         const { right, left } = splitHands(result);
         handRef.current = right || left || null;
         drawOverlay(overlayRef?.current, video, [right, left]);
-        onFrameRef.current?.({ left, right, time: now });
 
         if (!right && !left) {
-          segmentStart = 0;
           votes.push(null);
           if (now - lastPublish > 250) {
             lastPublish = now;
@@ -125,8 +84,6 @@ export default function useSignRecognition({
           }
           return;
         }
-
-        if (!segmentStart) segmentStart = now;
 
         let outcome;
         if (spelling) {
@@ -156,10 +113,7 @@ export default function useSignRecognition({
           });
         }
 
-        if (word) {
-          onWordRef.current?.(word);
-          recordReading(word, outcome, now - segmentStart, roomRef.current);
-        }
+        if (word) onWordRef.current?.(word);
       };
 
       animationFrame = requestAnimationFrame(loop);

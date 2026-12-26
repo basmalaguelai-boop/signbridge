@@ -4,7 +4,7 @@ import { LETTERS, letterVector } from "@/lib/letters";
 import { forgetLetters, readLetters, teachLetter } from "@/lib/letterSamples";
 
 /** Teach the camera this person's own hand, one letter at a time. */
-export default function LetterCalibrate({ handRef, hasCamera, compact = false }) {
+export default function LetterCalibrate({ handRef, hasCamera }) {
   const [label, setLabel] = useState("A");
   const [taught, setTaught] = useState(() => Object.keys(readLetters()));
   const [note, setNote] = useState("");
@@ -26,22 +26,20 @@ export default function LetterCalibrate({ handRef, hasCamera, compact = false })
   };
 
   return (
-    <section className={compact ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"}>
-      <div className={compact ? "flex justify-end" : "flex items-start justify-between gap-3"}>
-        {!compact && (
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">Teach the camera your hand</h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Show a letter, press learn. Taught letters read at once.
-            </p>
-          </div>
-        )}
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Teach the camera your hand</h2>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Show a letter, press learn. Taught letters read at once.
+          </p>
+        </div>
         <span className="shrink-0 rounded-full border border-border px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
           {taught.length}/26
         </span>
       </div>
 
-      <div className={compact ? "mt-2 grid grid-cols-7 gap-1" : "mt-3 grid grid-cols-7 gap-1"}>
+      <div className="mt-3 grid grid-cols-7 gap-1">
         {LETTERS.map((letter) => {
           const known = taught.includes(letter);
           const selected = label === letter;

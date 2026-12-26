@@ -54,19 +54,19 @@ export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", spe
   const plan = framesForWord(word);
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_20px_40px_-34px_rgba(74,38,20,0.6)]">
-      <div className="flex items-center justify-between gap-3 bg-gradient-to-br from-sign/20 via-card to-card px-4 py-3.5 sm:px-5">
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow">Speech to sign</p>
-          <p className="mt-1 text-xs text-muted-foreground">what is heard here, signed by Nour</p>
+          <h2 className="text-sm font-semibold text-foreground">Speech to sign</h2>
+          <p className="mt-1 text-xs text-muted-foreground">what is heard on this call, signed by Nour</p>
         </div>
         <button
           type="button"
           onClick={toggleListening}
-          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+          className={`flex h-9 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors ${
             listening
-              ? "border-sign bg-sign text-sign-foreground"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
+              ? "border-sign/60 bg-sign/15 text-foreground"
+              : "border-border bg-secondary/60 text-muted-foreground hover:text-foreground"
           }`}
         >
           {listening ? <MicOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -74,8 +74,7 @@ export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", spe
         </button>
       </div>
 
-      <div className="px-4 pb-4 pt-3 sm:px-5">
-      <div className="flex min-h-[22px] flex-wrap items-center gap-2 text-xs">
+      <div className="mt-3 flex min-h-[22px] flex-wrap items-center gap-2 text-xs">
         {word ? (
           <>
             <span className="rounded-full border border-sign/50 bg-sign/15 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-sign">
@@ -94,10 +93,13 @@ export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", spe
         )}
       </div>
 
-      <div className="mt-3 flex items-center gap-3">
-        <label htmlFor="sign-speed" className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-          speed
-        </label>
+      <div className="mt-4">
+        <div className="flex items-baseline justify-between">
+          <label htmlFor="sign-speed" className="text-xs font-medium text-muted-foreground">
+            Signing speed
+          </label>
+          <span className="font-mono text-xs text-foreground">{Number(speed).toFixed(2)}×</span>
+        </div>
         <input
           id="sign-speed"
           type="range"
@@ -105,32 +107,38 @@ export default function SpeechToSignPanel({ onCaption, onEnqueue, word = "", spe
           max="2"
           step="0.25"
           value={speed}
-          aria-label="Signing speed"
           onChange={(event) => onSpeedChange?.(Number(event.target.value))}
-          className="h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#12766f]"
+          className="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-foreground/15 accent-[#f5a623]"
         />
-        <span className="w-10 text-right font-mono text-[11px] text-foreground">{Number(speed).toFixed(2)}×</span>
+        <div className="mt-1 flex justify-between font-mono text-[10px] text-muted-foreground/70">
+          <span>0.5×</span>
+          <span>2×</span>
+        </div>
       </div>
 
-      <form onSubmit={submitTyped} className="mt-3 flex gap-2">
-        <input
-          value={typed}
-          onChange={(event) => setTyped(event.target.value)}
-          aria-label="Type a line for Nour to sign"
-          placeholder="Type it for Nour…"
-          className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60"
-        />
-        <button
-          type="submit"
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-sign px-3 text-sm font-semibold text-sign-foreground transition-transform active:scale-95"
-        >
-          <Send className="h-3.5 w-3.5" aria-hidden="true" />
-          Sign it
-        </button>
+      <form onSubmit={submitTyped} className="mt-4">
+        <label htmlFor="spoken-word" className="text-xs font-medium text-muted-foreground">
+          Or type it here
+        </label>
+        <div className="mt-2 flex gap-2">
+          <input
+            id="spoken-word"
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            placeholder="Hello, how are you?"
+            className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground/60"
+          />
+          <button
+            type="submit"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-sign px-3 text-sm font-semibold text-sign-foreground"
+          >
+            <Send className="h-3.5 w-3.5" aria-hidden="true" />
+            Sign it
+          </button>
+        </div>
       </form>
 
-      {notice && <p className="mt-2.5 text-xs leading-relaxed text-sign">{notice}</p>}
-      </div>
+      {notice && <p className="mt-3 text-xs leading-relaxed text-sign">{notice}</p>}
     </section>
   );
 }

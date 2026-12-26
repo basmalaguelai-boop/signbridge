@@ -28,39 +28,36 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
               : "Hold one hand up, palm or back towards the camera.";
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_20px_40px_-34px_rgba(74,38,20,0.6)]">
-      <div className="flex items-start justify-between gap-3 bg-gradient-to-br from-primary/20 via-card to-card px-4 py-3.5 sm:px-5">
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="eyebrow">{spelling ? "Letter to text" : "Sign to text"}</p>
+          <h2 className="text-sm font-semibold text-foreground">{spelling ? "Letter to text" : "Sign to text"}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
-            {spelling ? "spell any word, on this device" : "your hands, read on this device"}
+            {spelling ? "spell any word, read on this device" : "your hands, read on this device"}
           </p>
         </div>
         <button
           type="button"
           onClick={onToggle}
           disabled={!hasCamera}
-          className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors ${
+          className={`h-9 shrink-0 rounded-full border px-3 text-xs font-semibold transition-colors ${
             active
-              ? "border-primary bg-primary text-primary-foreground"
-              : "border-border bg-card text-muted-foreground hover:text-foreground"
+              ? "border-primary/60 bg-primary/20 text-foreground"
+              : "border-border bg-secondary/60 text-muted-foreground hover:text-foreground"
           } disabled:cursor-not-allowed disabled:opacity-50`}
         >
-          <span className={`h-1.5 w-1.5 rounded-full ${active ? "animate-pulse bg-primary-foreground" : "bg-muted-foreground"}`} />
           {active ? "Stop reading" : spelling ? "Read my letters" : "Read my signs"}
         </button>
       </div>
 
-      <div className="px-4 pb-4 pt-3 sm:px-5">
-
-      <div className="flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
+      <div className="mt-3 flex gap-1 rounded-full border border-border bg-secondary/50 p-1">
         {MODES.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => onModeChange(item.id)}
             className={`h-7 flex-1 rounded-full text-[11px] font-semibold transition-colors ${
-              mode === item.id ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+              mode === item.id ? "bg-primary/25 text-foreground" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             {item.label}
@@ -68,30 +65,43 @@ export default function SignReaderPanel({ active, onToggle, hasCamera, status, r
         ))}
       </div>
 
-      <div className="relative mt-3 overflow-hidden rounded-2xl bg-foreground px-4 py-3.5">
-        <span className="pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full bg-sign/30 blur-2xl" />
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sign">
-          {spelling ? "now spelling" : "now seeing"}
-        </p>
-        <p className="mt-1 font-heading text-4xl font-bold leading-none tracking-tight text-background">{word}</p>
-        {(readout.origin === "learned" || readout.origin === "letter") && (
-          <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-sign">
-            {readout.origin === "learned" ? "learned on this device" : "fingerspelled"}
+      <div className="mt-4 rounded-xl border border-border bg-secondary/50 px-4 py-4">
+        <p className="eyebrow">{spelling ? "Now spelling" : "Now seeing"}</p>
+        <p className="mt-1 font-heading text-3xl font-semibold tracking-tight text-foreground">{word}</p>
+        {readout.origin === "learned" && (
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sign">
+            learned on this device
           </p>
         )}
-        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 font-mono text-[10px] uppercase tracking-[0.1em] text-background/50">
-          <span>conf {Math.round((readout.confidence || 0) * 100)}%</span>
-          <span className="text-background/25">·</span>
-          <span>dist {readout.distance == null ? "—" : readout.distance.toFixed(2)}</span>
-          <span className="text-background/25">·</span>
-          <span>
-            {readout.hands} {readout.hands === 1 ? "hand" : "hands"}
-          </span>
-        </p>
+        {readout.origin === "letter" && (
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-sign">fingerspelled</p>
+        )}
+
+        <dl className="mt-4 grid grid-cols-3 gap-2 border-t border-border/70 pt-3 text-xs">
+          <div>
+            <dt className="text-muted-foreground">confidence</dt>
+            <dd className="mt-0.5 font-mono text-foreground">{Math.round((readout.confidence || 0) * 100)}%</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">distance</dt>
+            <dd className="mt-0.5 font-mono text-foreground">
+              {readout.distance == null ? "—" : readout.distance.toFixed(2)}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">hands</dt>
+            <dd className="mt-0.5 font-mono text-foreground">{readout.hands}</dd>
+          </div>
+        </dl>
       </div>
 
-        <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">{helper}</p>
-      </div>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{helper}</p>
+      <p className="mt-2 border-l-2 border-sign/60 pl-3 text-xs leading-relaxed text-muted-foreground">
+        {spelling
+          ? "Spelling covers every word there is: form the letters one by one and they collect into a word. Letters that look alike are kept apart by a narrow acceptance radius, so an unclear hand shows"
+          : "Every handshape is read as a letter and the letters collect into words. Teach a letter below once and it reads straight away; a hand that sits between two letters shows"}{" "}
+        <span className="font-mono text-foreground">{spelling ? "letter?" : "sign?"}</span> instead of a wrong word.
+      </p>
     </section>
   );
 }

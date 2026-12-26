@@ -9,7 +9,7 @@ import { useAuth } from "@/lib/AuthContext";
 const MIN_GAP_MS = 8000;
 const WINDOW = 10;
 
-export default function SentenceTranscript({ roomCode, lines, compact = false }) {
+export default function SentenceTranscript({ roomCode, lines }) {
   const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const organize = useServerFn(organizeCaptions);
   const [sentences, setSentences] = useState([]);
@@ -59,38 +59,30 @@ export default function SentenceTranscript({ roomCode, lines, compact = false })
 
   const working = state === "working";
 
-  const statusBadge = (
-    <span
-      className={`flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold ${
-        working
-          ? "border-primary/50 bg-primary/15 text-foreground"
-          : sentences.length
-            ? "border-sign/50 bg-sign/10 text-foreground"
-            : "border-border bg-secondary/60 text-muted-foreground"
-      }`}
-    >
-      {working ? (
-        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-      ) : (
-        <Sparkles className="h-3 w-3" aria-hidden="true" />
-      )}
-      {working ? "writing" : sentences.length ? "live" : "waiting"}
-    </span>
-  );
-
   return (
-    <section className={compact ? "" : "rounded-2xl border border-border bg-card p-4 sm:p-5"}>
-      {compact ? (
-        <div className="flex justify-end">{statusBadge}</div>
-      ) : (
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">Full sentences</h2>
-            <p className="mt-1 text-xs text-muted-foreground">the assistant joins the signs as they come</p>
-          </div>
-          {statusBadge}
+    <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold text-foreground">Full sentences</h2>
+          <p className="mt-1 text-xs text-muted-foreground">the assistant joins the signs as they come</p>
         </div>
-      )}
+        <span
+          className={`flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold ${
+            working
+              ? "border-primary/50 bg-primary/15 text-foreground"
+              : sentences.length
+                ? "border-sign/50 bg-sign/10 text-foreground"
+                : "border-border bg-secondary/60 text-muted-foreground"
+          }`}
+        >
+          {working ? (
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+          ) : (
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+          )}
+          {working ? "writing" : sentences.length ? "live" : "waiting"}
+        </span>
+      </div>
 
       {isLoadingAuth ? (
         <p className="mt-3 text-xs text-muted-foreground">Loading…</p>

@@ -45,10 +45,6 @@ export default {
   				DEFAULT: token('sign'),
   				foreground: token('sign-foreground')
   			},
-  			pop: {
-  				DEFAULT: token('pop'),
-  				foreground: token('pop-foreground')
-  			},
   			destructive: {
   				DEFAULT: token('destructive'),
   				foreground: token('destructive-foreground')
@@ -78,7 +74,6 @@ export default {
   			heading: ['var(--font-heading)'],
   			body: ['var(--font-body)'],
   			display: ['var(--font-display)'],
-  			script: ['var(--font-script)'],
   			mono: ['var(--font-mono)']
   		},
   		keyframes: {

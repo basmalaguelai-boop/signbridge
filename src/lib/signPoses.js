@@ -24,9 +24,6 @@ const FINGERS = [
 
 const REST = { curl: [0.36, 0.36, 0.36, 0.36, 0.36], spread: 5 };
 
-// The hand that is not signing still shows: it rests, mirrored on the other side.
-const restLeft = () => makeHand({ ...REST, mirrorX: true });
-
 /** Build 21 hand landmarks from a compact pose description. */
 export function makeHand({ curl = [0, 0, 0, 0, 0], spread = 0, tilt = 0, mirrorX = false } = {}) {
   const points = [[0, 0]];
@@ -193,7 +190,7 @@ export function framesForWord(word) {
   const clean = (word || "").trim().toUpperCase();
 
   if (!clean) {
-    return { frames: [{ right: makeHand(REST), left: restLeft(), letter: null }], fingerspelled: false, known: false };
+    return { frames: [{ right: makeHand(REST), left: null, letter: null }], fingerspelled: false, known: false };
   }
 
   const sign = SIGNS.find((item) => item.label === clean);
@@ -201,9 +198,7 @@ export function framesForWord(word) {
     const path = PATHS[clean] || STILL;
     const frames = path.map(([rx = 0, ry = 0, tilt = 0, scale = 1]) => ({
       right: makeHand({ ...sign.right, tilt: (sign.right.tilt || 0) + tilt * TILT_GAIN }),
-      left: sign.left
-        ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - tilt * TILT_GAIN })
-        : restLeft(),
+      left: sign.left ? makeHand({ ...sign.left, mirrorX: true, tilt: (sign.left.tilt || 0) - tilt * TILT_GAIN }) : null,
       letter: null,
       motion: { rx, ry, scale },
     }));
@@ -220,7 +215,7 @@ export function framesForWord(word) {
       for (const [rx = 0, ry = 0, tilt = 0, scale = 1] of path.slice(0, 3)) {
         frames.push({
           right: makeHand({ ...numberSign.right, tilt: (numberSign.right.tilt || 0) + tilt * TILT_GAIN }),
-          left: restLeft(),
+          left: null,
           letter,
           motion: { rx, ry, scale },
         });
@@ -234,13 +229,13 @@ export function framesForWord(word) {
         // Each letter arrives slightly smaller and to the side, so the change of
         // shape between two letters is visible even when the shapes look alike.
         right: makeHand({ ...pose, tilt: (pose.tilt || 0) + (repeat === 0 ? -7 : 7) }),
-        left: restLeft(),
+        left: null,
         letter,
         motion: repeat === 0 ? { rx: -6, ry: -9, scale: 0.94 } : { rx: 6, ry: 2, scale: 1.04 },
       });
     }
   }
-  if (frames.length === 0) frames.push({ right: makeHand(REST), left: restLeft(), letter: null });
+  if (frames.length === 0) frames.push({ right: makeHand(REST), left: null, letter: null });
 
   return { frames, fingerspelled: true, known: false };
 }
