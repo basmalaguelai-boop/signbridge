@@ -361,11 +361,45 @@ function drawHead(context, { blink, mouthOpen }) {
     context.fill();
   };
   drawWave();
-  context.save();
-  context.translate(360, 0);
-  context.scale(-1, 1);
-  drawWave();
-  context.restore();
+
+  // a plait falling over her other shoulder
+  const braid = [
+    [240, 154, 0.4],
+    [246, 176, -0.4],
+    [241, 198, 0.4],
+    [247, 220, -0.4],
+    [242, 242, 0.4],
+    [248, 264, -0.4],
+    [244, 286, 0.3],
+  ];
+  context.fillStyle = HAIR;
+  braid.forEach(([bx, by, angle], index) => {
+    context.save();
+    context.translate(bx, by);
+    context.rotate(angle);
+    context.beginPath();
+    context.ellipse(0, 0, 14, 11, 0, 0, TAU);
+    context.fill();
+    if (index % 2 === 0) {
+      context.beginPath();
+      context.ellipse(-2, -2, 9, 5, 0, Math.PI * 0.1, Math.PI * 1.1);
+      context.strokeStyle = HAIR_LIGHT;
+      context.lineWidth = 2.4;
+      context.stroke();
+    }
+    context.restore();
+  });
+
+  // the tie at the end of the plait
+  roundRect(context, 236, 294, 16, 9, 4.5);
+  context.fillStyle = TRIM;
+  context.fill();
+  context.beginPath();
+  context.moveTo(244, 303);
+  context.quadraticCurveTo(252, 316, 244, 324);
+  context.quadraticCurveTo(236, 316, 244, 303);
+  context.fillStyle = HAIR;
+  context.fill();
 
   // a soft lock of light down each wave
   context.strokeStyle = HAIR_LIGHT;
