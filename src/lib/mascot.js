@@ -6,6 +6,7 @@
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
 const SKIN = "#e0ad84";
+const SKIN_SHADE = "#bd8a63";
 const HAND_EDGE = "#a4714e";
 const HOODIE = "#12766f";
 const HOODIE_DEEP = "#0b5a55";
@@ -79,25 +80,35 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineCap = "round";
   context.lineJoin = "round";
 
+  // A soft shadow makes the hand read as in front of the body.
+  context.shadowColor = "rgba(8, 20, 32, 0.26)";
+  context.shadowBlur = 12;
+  context.shadowOffsetY = 5;
+
+  // The palm goes down first and the fingers sit on top of it, so the hand
+  // reads as one shape instead of a pile of separate pieces.
   const palm = [0, 1, 5, 9, 13, 17].map((index) => points[index]);
   const palmCentre = palm.reduce(
     (acc, [px, py]) => [acc[0] + px / palm.length, acc[1] + py / palm.length],
     [0, 0],
   );
+  smoothChain(context, palm);
+  context.closePath();
+  context.fillStyle = SKIN;
+  context.fill();
+  context.strokeStyle = HAND_EDGE;
+  context.lineWidth = 3;
+  context.stroke();
 
-  // A soft shadow, cast by the whole hand.
-  context.shadowColor = "rgba(8, 20, 32, 0.22)";
-  context.shadowBlur = 10;
-  context.shadowOffsetY = 4;
-
-  // Fingers first, each one starting deep inside the palm, then the palm is
-  // filled over their bases: no seam, no gap, one continuous hand.
+  // One stroke per finger, pinky first and thumb last. Each finger starts a
+  // little way inside the palm, so its base grows out of the palm instead of
+  // leaving a gap at the knuckle.
   for (const order of [4, 3, 2, 1, 0]) {
     const finger = FINGERS[order];
     const [kx, ky] = points[finger[0]];
     const root = [
-      kx + (palmCentre[0] - kx) * 0.62,
-      ky + (palmCentre[1] - ky) * 0.62,
+      kx + (palmCentre[0] - kx) * 0.34,
+      ky + (palmCentre[1] - ky) * 0.34,
     ];
     const chain = [root, ...finger.map((index) => points[index])];
     const width = WIDTHS[finger[0]];
@@ -112,13 +123,6 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
     context.lineWidth = width;
     context.stroke();
   }
-
-  // the palm, filled over the finger roots
-  context.shadowColor = "transparent";
-  smoothChain(context, palm);
-  context.closePath();
-  context.fillStyle = SKIN;
-  context.fill();
 
   context.restore();
 
@@ -161,32 +165,32 @@ function drawBody(context) {
   // arms, drawn before the sweater so the sleeves sit under the shoulders
   context.lineCap = "round";
   [
-    [137, 252, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
-    [223, 252, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
+    [138, 254, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
+    [222, 254, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
   ].forEach(([x1, y1, x2, y2]) => {
     context.beginPath();
     context.moveTo(x1, y1);
     context.lineTo(x2, y2);
     context.strokeStyle = HOODIE_DEEP;
-    context.lineWidth = 19;
+    context.lineWidth = 26;
     context.stroke();
   });
 
   // the hood, bunched behind her neck
   context.beginPath();
-  context.ellipse(180, 226, 34, 22, 0, 0, TAU);
+  context.ellipse(180, 224, 50, 30, 0, 0, TAU);
   context.fillStyle = HOODIE_DEEP;
   context.fill();
 
-  // the sweater: narrow sloping shoulders, a small waist, a soft hem
+  // the sweater: shoulders, a waist and a hem — a garment, not a pill
   context.beginPath();
-  context.moveTo(163, 214);
-  context.bezierCurveTo(153, 226, 139, 236, 134, 252);
-  context.bezierCurveTo(143, 284, 150, 316, 155, 348);
-  context.quadraticCurveTo(180, 358, 205, 348);
-  context.bezierCurveTo(210, 316, 217, 284, 226, 252);
-  context.bezierCurveTo(221, 236, 207, 226, 197, 214);
-  context.quadraticCurveTo(180, 233, 163, 214);
+  context.moveTo(158, 216);
+  context.bezierCurveTo(146, 232, 126, 240, 120, 264);
+  context.lineTo(116, 352);
+  context.quadraticCurveTo(180, 370, 244, 352);
+  context.lineTo(240, 264);
+  context.bezierCurveTo(234, 240, 214, 232, 202, 216);
+  context.quadraticCurveTo(180, 238, 158, 216);
   context.closePath();
   context.fillStyle = HOODIE;
   context.fill();
@@ -194,34 +198,34 @@ function drawBody(context) {
   // light down the left shoulder
   context.save();
   context.clip();
-  const sheen = context.createLinearGradient(140, 220, 186, 340);
+  const sheen = context.createLinearGradient(118, 220, 192, 344);
   sheen.addColorStop(0, "rgba(255, 255, 255, 0.18)");
   sheen.addColorStop(0.6, "rgba(255, 255, 255, 0)");
   context.fillStyle = sheen;
-  context.fillRect(132, 210, 100, 150);
+  context.fillRect(110, 210, 150, 172);
   context.restore();
 
   // ribbed hem
   context.beginPath();
-  context.moveTo(156, 346);
-  context.quadraticCurveTo(180, 356, 204, 346);
+  context.moveTo(118, 350);
+  context.quadraticCurveTo(180, 368, 242, 350);
   context.strokeStyle = HOODIE_DEEP;
-  context.lineWidth = 11;
+  context.lineWidth = 12;
   context.lineCap = "round";
   context.stroke();
 
   // collar band around the neckline
   context.beginPath();
-  context.moveTo(164, 215);
-  context.quadraticCurveTo(180, 235, 196, 215);
+  context.moveTo(160, 217);
+  context.quadraticCurveTo(180, 239, 200, 217);
   context.strokeStyle = HOODIE_LIGHT;
   context.lineWidth = 7;
   context.stroke();
 
   // drawstrings
   [
-    [171, 233],
-    [189, 233],
+    [169, 236],
+    [191, 236],
   ].forEach(([x, y]) => {
     const drift = x < 180 ? -4 : 4;
     context.beginPath();
@@ -238,20 +242,20 @@ function drawBody(context) {
 
   // pocket
   context.beginPath();
-  context.moveTo(161, 322);
-  context.quadraticCurveTo(180, 334, 199, 322);
+  context.moveTo(150, 330);
+  context.quadraticCurveTo(180, 348, 210, 330);
   context.strokeStyle = "rgba(127, 227, 210, 0.85)";
-  context.lineWidth = 3.5;
+  context.lineWidth = 4;
   context.lineCap = "round";
   context.stroke();
 
   // little star pin
   context.save();
-  context.translate(201, 268);
+  context.translate(214, 248);
   context.fillStyle = TRIM;
   context.beginPath();
   for (let i = 0; i < 10; i += 1) {
-    const radius = i % 2 === 0 ? 6 : 2.8;
+    const radius = i % 2 === 0 ? 7.5 : 3.4;
     const angle = (Math.PI / 5) * i - Math.PI / 2;
     const px = Math.cos(angle) * radius;
     const py = Math.sin(angle) * radius;
@@ -265,7 +269,7 @@ function drawBody(context) {
   // cuffs
   [[RIGHT_HAND.x + 6, RIGHT_HAND.y - 26], [LEFT_HAND.x - 6, LEFT_HAND.y - 26]].forEach(([cx, cy]) => {
     context.beginPath();
-    context.ellipse(cx, cy, 11, 6, 0, 0, TAU);
+    context.ellipse(cx, cy, 14, 7.5, 0, 0, TAU);
     context.fillStyle = TRIM;
     context.fill();
   });
@@ -337,9 +341,9 @@ function drawHead(context, { blink, mouthOpen }) {
   roundRect(context, 164, 180, 32, 42, 15);
   context.fill();
 
-  // hair behind the head: it stops at the jaw, never under the chin
+  // hair behind the head
   context.beginPath();
-  context.ellipse(HEAD.cx, HEAD.cy - 8, 69, 64, 0, 0, TAU);
+  context.ellipse(HEAD.cx, HEAD.cy - 2, 70, 74, 0, 0, TAU);
   context.fillStyle = HAIR;
   context.fill();
 
@@ -374,9 +378,9 @@ function drawHead(context, { blink, mouthOpen }) {
 
   // face
   context.save();
-  context.shadowColor = "rgba(8, 20, 32, 0.10)";
-  context.shadowBlur = 9;
-  context.shadowOffsetY = 2;
+  context.shadowColor = "rgba(8, 20, 32, 0.24)";
+  context.shadowBlur = 16;
+  context.shadowOffsetY = 7;
   context.beginPath();
   context.ellipse(HEAD.cx, HEAD.cy, HEAD.rx, HEAD.ry, 0, 0, TAU);
   context.fillStyle = SKIN;
@@ -385,8 +389,8 @@ function drawHead(context, { blink, mouthOpen }) {
 
   context.beginPath();
   context.ellipse(HEAD.cx, HEAD.cy, HEAD.rx, HEAD.ry, 0, 0, TAU);
-  context.strokeStyle = "rgba(160, 105, 74, 0.28)";
-  context.lineWidth = 1.8;
+  context.strokeStyle = SKIN_SHADE;
+  context.lineWidth = 2.4;
   context.stroke();
 
   // fringe: parted near the middle, sweeping softly away from the face
