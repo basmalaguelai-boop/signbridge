@@ -5,9 +5,9 @@
 // are never drawn by hand — so the same code that reads signs also performs them.
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
 
-const SKIN = "#f4ddca";
-const SKIN_SHADE = "#dfbca6";
-const HAND_EDGE = "#c6a690";
+const SKIN = "#e0ad84";
+const SKIN_SHADE = "#bd8a63";
+const HAND_EDGE = "#a4714e";
 const HOODIE = "#12766f";
 const HOODIE_DEEP = "#0b5a55";
 const HOODIE_LIGHT = "#1b948b";
@@ -17,7 +17,7 @@ const HAIR_LIGHT = "#5c3b26";
 const INK = "#14202b";
 const EYE = "#fff8ef";
 const IRIS = "#5a3520";
-const CHEEK = "rgba(214, 132, 132, 0.26)";
+const CHEEK = "rgba(190, 92, 74, 0.26)";
 const SHOE = "#1b2a36";
 
 const DESIGN_W = 360;
@@ -88,6 +88,10 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   // The palm goes down first and the fingers sit on top of it, so the hand
   // reads as one shape instead of a pile of separate pieces.
   const palm = [0, 1, 5, 9, 13, 17].map((index) => points[index]);
+  const palmCentre = palm.reduce(
+    (acc, [px, py]) => [acc[0] + px / palm.length, acc[1] + py / palm.length],
+    [0, 0],
+  );
   smoothChain(context, palm);
   context.closePath();
   context.fillStyle = SKIN;
@@ -96,10 +100,17 @@ function drawHand(context, landmarks, { x, y, scale, flip }) {
   context.lineWidth = 3;
   context.stroke();
 
-  // One stroke per finger, pinky first and thumb last: no seams, no knuckles.
+  // One stroke per finger, pinky first and thumb last. Each finger starts a
+  // little way inside the palm, so its base grows out of the palm instead of
+  // leaving a gap at the knuckle.
   for (const order of [4, 3, 2, 1, 0]) {
     const finger = FINGERS[order];
-    const chain = finger.map((index) => points[index]);
+    const [kx, ky] = points[finger[0]];
+    const root = [
+      kx + (palmCentre[0] - kx) * 0.34,
+      ky + (palmCentre[1] - ky) * 0.34,
+    ];
+    const chain = [root, ...finger.map((index) => points[index])];
     const width = WIDTHS[finger[0]];
 
     smoothChain(context, chain);
@@ -330,33 +341,40 @@ function drawHead(context, { blink, mouthOpen }) {
   roundRect(context, 164, 180, 32, 42, 15);
   context.fill();
 
-  // hair behind the face
-  context.beginPath();
-  context.ellipse(HEAD.cx, HEAD.cy - 4, 68, 70, 0, 0, TAU);
-  context.fillStyle = HAIR;
-  context.fill();
-
-  // hair: a soft mass around the head, with a lock falling past each shoulder
+  // hair behind the head
   context.beginPath();
   context.ellipse(HEAD.cx, HEAD.cy - 2, 70, 74, 0, 0, TAU);
   context.fillStyle = HAIR;
   context.fill();
 
-  const drawLock = () => {
+  // Long hair: one soft wave beside each side of the face, falling over the
+  // shoulder and curling at the end. It stays outside the jaw, so no dark
+  // shape ever sits under the chin.
+  const drawWave = () => {
     context.beginPath();
-    context.moveTo(121, 128);
-    context.bezierCurveTo(104, 176, 106, 214, 122, 240);
-    context.quadraticCurveTo(130, 252, 143, 241);
-    context.bezierCurveTo(128, 214, 122, 176, 128, 136);
+    context.moveTo(117, 116);
+    context.bezierCurveTo(100, 164, 100, 224, 95, 262);
+    context.bezierCurveTo(92, 288, 106, 302, 122, 292);
+    context.bezierCurveTo(110, 283, 103, 272, 105, 256);
+    context.bezierCurveTo(117, 214, 119, 176, 125, 136);
     context.closePath();
     context.fill();
   };
-  drawLock();
+  drawWave();
   context.save();
   context.translate(360, 0);
   context.scale(-1, 1);
-  drawLock();
+  drawWave();
   context.restore();
+
+  // a soft lock of light down each wave
+  context.strokeStyle = HAIR_LIGHT;
+  context.lineWidth = 3;
+  context.lineCap = "round";
+  context.beginPath();
+  context.moveTo(110, 148);
+  context.bezierCurveTo(104, 190, 104, 232, 102, 264);
+  context.stroke();
 
   // face
   context.save();
@@ -375,34 +393,45 @@ function drawHead(context, { blink, mouthOpen }) {
   context.lineWidth = 2.4;
   context.stroke();
 
-  // fringe: a side part on the right, sweeping across the forehead
-  context.beginPath();
-  context.moveTo(122, 136);
-  context.bezierCurveTo(120, 92, 150, 74, 182, 76);
-  context.bezierCurveTo(212, 78, 236, 96, 238, 136);
-  context.quadraticCurveTo(228, 110, 206, 106);
-  context.quadraticCurveTo(176, 122, 146, 108);
-  context.quadraticCurveTo(130, 106, 122, 136);
-  context.closePath();
+  // fringe: parted near the middle, sweeping softly away from the face
+  const drawSweep = () => {
+    context.beginPath();
+    context.moveTo(181, 74);
+    context.bezierCurveTo(150, 76, 121, 94, 119, 138);
+    context.quadraticCurveTo(127, 110, 149, 101);
+    context.quadraticCurveTo(169, 94, 181, 82);
+    context.closePath();
+    context.fill();
+  };
   context.fillStyle = HAIR;
-  context.fill();
+  drawSweep();
+  context.save();
+  context.translate(360, 0);
+  context.scale(-1, 1);
+  drawSweep();
+  context.restore();
 
   // the part line
   context.beginPath();
-  context.moveTo(204, 78);
-  context.quadraticCurveTo(212, 96, 214, 112);
-  context.strokeStyle = "rgba(255, 255, 255, 0.12)";
+  context.moveTo(181, 76);
+  context.lineTo(181, 88);
+  context.strokeStyle = "rgba(255, 255, 255, 0.16)";
   context.lineWidth = 2;
   context.stroke();
 
-  // strands of light across the sweep
-  context.beginPath();
-  context.moveTo(146, 100);
-  context.quadraticCurveTo(176, 86, 202, 92);
+  // a strand of light along each sweep
   context.strokeStyle = HAIR_LIGHT;
-  context.lineWidth = 5;
+  context.lineWidth = 4;
   context.lineCap = "round";
-  context.stroke();
+  [
+    [140, 116, 176, 88],
+    [220, 116, 186, 88],
+  ].forEach(([x1, y1, x2, y2]) => {
+    context.beginPath();
+    context.moveTo(x1, y1);
+    context.quadraticCurveTo((x1 + x2) / 2 - 6, (y1 + y2) / 2, x2, y2);
+    context.stroke();
+  });
 
   // cheeks
   context.fillStyle = CHEEK;
@@ -433,7 +462,7 @@ function drawHead(context, { blink, mouthOpen }) {
   context.beginPath();
   context.moveTo(177, 162);
   context.quadraticCurveTo(181, 168, 184, 166);
-  context.strokeStyle = "rgba(228, 197, 178, 0.9)";
+  context.strokeStyle = "rgba(176, 120, 88, 0.85)";
   context.lineWidth = 3;
   context.stroke();
 
