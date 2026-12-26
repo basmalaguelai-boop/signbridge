@@ -1,6 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Camera, Check, Hand, Link2, MessageSquare, PhoneOff, Plus, Repeat, Video } from "lucide-react";
+import {
+  Camera,
+  Check,
+  GraduationCap,
+  Hand,
+  Link2,
+  MessageSquare,
+  PhoneOff,
+  Plus,
+  QrCode,
+  Repeat,
+  Sparkles,
+  Video,
+} from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import SelfTile from "@/components/call/SelfTile";
 import CaptionStrip from "@/components/call/CaptionStrip";
@@ -477,30 +490,6 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
             />
           )}
 
-          {role === "deaf" && (
-            <SidebarFold title="Teach the camera your hand" summary="show a letter, press learn">
-              <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} compact />
-            </SidebarFold>
-          )}
-
-          {role === "deaf" && (
-            <SidebarFold title="Your sentence" summary="type a line by hand, then Say it">
-              <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} compact />
-            </SidebarFold>
-          )}
-
-          <SidebarFold title="Live captions" summary="both directions, in one strip">
-            <CaptionStrip
-              lines={captions}
-              emptyText="Captions appear here: your signs on one side, their speech on the other."
-              compact
-            />
-          </SidebarFold>
-
-          <SidebarFold title="Full sentences" summary="the assistant joins the signs as they come">
-            <SentenceTranscript roomCode={code} lines={captions} compact />
-          </SidebarFold>
-
           {role === "hearing" && (
             <PeerSignReader
               active={Boolean(remoteStream)}
@@ -512,11 +501,42 @@ export default function CallExperience({ initialCode = "", initialRole = null, a
 
           {role === "hearing" && <SpeakPanel onSpoken={(text) => pushCaption(text, "speech")} />}
 
-          {code ? (
-            <SidebarFold title="This room" summary={`code ${code} · share the link`}>
-              <RoomShare code={code} compact />
-            </SidebarFold>
-          ) : (
+          <div className="overflow-hidden rounded-2xl border border-border bg-card">
+            <p className="eyebrow px-4 pt-3 sm:px-5">Tools</p>
+            <div className="divide-y divide-border">
+              {role === "deaf" && (
+                <SidebarFold icon={GraduationCap} title="Teach the camera your hand" summary="show a letter, press learn">
+                  <LetterCalibrate handRef={myHandRef} hasCamera={Boolean(localStream)} compact />
+                </SidebarFold>
+              )}
+
+              {role === "deaf" && (
+                <SidebarFold icon={Hand} title="Your sentence" summary="type a line by hand, then Say it">
+                  <SayPanel draft={draft} onDraftChange={setDraft} onSay={(text) => pushCaption(text, "sign")} compact />
+                </SidebarFold>
+              )}
+
+              <SidebarFold icon={MessageSquare} title="Live captions" summary="both directions, in one strip">
+                <CaptionStrip
+                  lines={captions}
+                  emptyText="Captions appear here: your signs on one side, their speech on the other."
+                  compact
+                />
+              </SidebarFold>
+
+              <SidebarFold icon={Sparkles} title="Full sentences" summary="the assistant joins the signs as they come">
+                <SentenceTranscript roomCode={code} lines={captions} compact />
+              </SidebarFold>
+
+              {code && (
+                <SidebarFold icon={QrCode} title="This room" summary={`code ${code} · share the link`}>
+                  <RoomShare code={code} compact />
+                </SidebarFold>
+              )}
+            </div>
+          </div>
+
+          {!code && (
             <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
               <h2 className="text-sm font-semibold text-foreground">Start or join a call</h2>
               <button
