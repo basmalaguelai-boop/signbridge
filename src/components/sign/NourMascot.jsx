@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import drawNour from "@/lib/mascot";
 import { blendFrames, framesForWord } from "@/lib/signPoses";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ const FRAME_MS = 360;
 
 export default function NourMascot({ word = "", speed = 1, onFinished, className = "" }) {
   const canvasRef = useRef(null);
+  const instanceId = useId();
   const plan = useMemo(() => framesForWord(word), [word]);
 
   const planRef = useRef(plan);
@@ -85,6 +86,7 @@ export default function NourMascot({ word = "", speed = 1, onFinished, className
       const frame = blendFrames(frames[index], frames[Math.min(last, index + 1)], phaseRef.current - index);
 
       drawNour(context, rect.width, rect.height, {
+        id: instanceId,
         right: frame.right,
         left: frame.left,
         letter: frame.letter,

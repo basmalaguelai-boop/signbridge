@@ -1,13 +1,17 @@
 // Nour, the SignBridge mascot.
 //
 // She is a friendly character, not a realistic human and not a human signer.
-// Her hands are placed finger by finger from 21 landmark points per hand — they
-// are never drawn by hand — so the same code that reads signs also performs them.
+// Her hands come from the handshape library in handShapes.js: a sign is measured,
+// the closest preset is chosen, and the preset is drawn as one soft cartoon hand.
+// The arms pivot from the shoulder through a bent elbow, so a hand in the signing
+// space stays attached to the sleeve.
+//
 // Each frame can carry a motion (in design pixels) so signs move, not just hold.
+
+import { blendShape, drawCartoonHand, measureHand, resolveShape } from "@/lib/handShapes";
 
 const SKIN = "#e0ad84";
 const SKIN_SHADE = "#bd8a63";
-const HAND_EDGE = "#a4714e";
 const HOODIE = "#12766f";
 const HOODIE_DEEP = "#0b5a55";
 const HOODIE_LIGHT = "#1b948b";
@@ -31,25 +35,36 @@ const TAU = Math.PI * 2;
 const HEAD = { cx: 180, cy: 144, rx: 60, ry: 64 };
 const EYE_Y = 148;
 
-// Hands are the sign: they get the room. Bigger hands and amplified travel are
-// what make a gesture readable at the size this panel is shown.
-const HAND_SCALE = 58;
-const RIGHT_HAND = { x: 88, y: 338 };
-const LEFT_HAND = { x: 272, y: 338 };
-const MOTION_X = 2.6;
-const MOTION_Y = 2.1;
-const MOTION_SCALE = 1.8;
+// The signing space: both hands up in front of the chest, close to the centre,
+// and smaller than they were, so a handshape reads without crowding her face.
+const HAND_SCALE = 46;
+const RIGHT_HAND = { x: 138, y: 292 };
+const LEFT_HAND = { x: 222, y: 292 };
+const MOTION_X = 1.5;
+const MOTION_Y = 1.5;
+const MOTION_SCALE = 1.2;
 
-const FINGERS = [
-  [1, 2, 3, 4],
-  [5, 6, 7, 8],
-  [9, 10, 11, 12],
-  [13, 14, 15, 16],
-  [17, 18, 19, 20],
+const SHOULDERS = [
+  { x: 143, y: 246, out: -1 },
+  { x: 217, y: 246, out: 1 },
 ];
 
-// One width per finger, so each finger is a single clean shape.
-const WIDTHS = { 1: 10, 5: 10.4, 9: 10.4, 13: 9.4, 17: 8.4 };
+// The handshape on screen eases towards the one the sign asks for, so a change of
+// shape is a hand folding, not a cut.
+const eased = new Map();
+
+function shapeFor(side, landmarks, owner) {
+  const key = `${owner}:${side}`;
+  if (!landmarks) {
+    eased.delete(key);
+    return null;
+  }
+  const target = resolveShape(measureHand(landmarks));
+  const previous = eased.get(key);
+  const shape = previous ? blendShape(previous, target, 0.2) : target;
+  eased.set(key, shape);
+  return shape;
+}
 
 function roundRect(context, x, y, width, height, radius) {
   context.beginPath();
@@ -59,95 +74,6 @@ function roundRect(context, x, y, width, height, radius) {
   context.arcTo(x, y + height, x, y, radius);
   context.arcTo(x, y, x + width, y, radius);
   context.closePath();
-}
-
-// One smooth curve through a finger's joints: a finger, not a chain of sticks.
-function smoothChain(context, points) {
-  context.beginPath();
-  context.moveTo(points[0][0], points[0][1]);
-  for (let index = 1; index < points.length - 1; index += 1) {
-    const [cx, cy] = points[index];
-    const [nx, ny] = points[index + 1];
-    context.quadraticCurveTo(cx, cy, (cx + nx) / 2, (cy + ny) / 2);
-  }
-  const last = points[points.length - 1];
-  context.lineTo(last[0], last[1]);
-}
-
-// One finger, drawn as three tapering segments: wide at the knuckle, narrow at
-// the tip. A finger of one constant width is what read as a tube.
-function drawFinger(context, chain, width, color) {
-  context.strokeStyle = color;
-  context.lineCap = "round";
-  for (let index = 1; index < chain.length; index += 1) {
-    const taper = index / (chain.length - 1);
-    context.beginPath();
-    context.moveTo(chain[index - 1][0], chain[index - 1][1]);
-    context.lineTo(chain[index][0], chain[index][1]);
-    context.lineWidth = width * (1 - 0.3 * taper);
-    context.stroke();
-  }
-  const [tipX, tipY] = chain[chain.length - 1];
-  context.beginPath();
-  context.arc(tipX, tipY, width * 0.33, 0, TAU);
-  context.fillStyle = color;
-  context.fill();
-}
-
-function drawHand(context, landmarks, { x, y, scale, flip }) {
-  if (!landmarks) return;
-  const points = landmarks.map(([px, py]) => [x + (flip ? -px : px) * scale, y + py * scale]);
-
-  context.save();
-  context.lineCap = "round";
-  context.lineJoin = "round";
-
-  // A soft shadow makes the hand read as in front of the body. Kept light: a
-  // heavy one made the fingers look like separate objects laid on top.
-  context.shadowColor = "rgba(8, 20, 32, 0.14)";
-  context.shadowBlur = 7;
-  context.shadowOffsetY = 3;
-
-  // The palm goes down first and the fingers sit on top of it, so the hand
-  // reads as one shape instead of a pile of separate pieces.
-  const palm = [0, 1, 5, 9, 13, 17].map((index) => points[index]);
-  const palmCentre = palm.reduce(
-    (acc, [px, py]) => [acc[0] + px / palm.length, acc[1] + py / palm.length],
-    [0, 0],
-  );
-  smoothChain(context, palm);
-  context.closePath();
-  context.fillStyle = SKIN;
-  context.fill();
-  context.strokeStyle = HAND_EDGE;
-  context.lineWidth = 3;
-  context.stroke();
-
-  // Every finger is laid down twice: first all of them in the edge colour, then
-  // all of them in skin. Drawing outline-then-fill per finger let a later
-  // finger's outline cross an earlier one, which is what made the hand look
-  // like a bundle of separate parts.
-  const fingers = [4, 3, 2, 1, 0].map((order) => {
-    const finger = FINGERS[order];
-    const [kx, ky] = points[finger[0]];
-    const root = [kx + (palmCentre[0] - kx) * 0.55, ky + (palmCentre[1] - ky) * 0.55];
-    return { chain: [root, ...finger.map((index) => points[index])], width: WIDTHS[finger[0]] };
-  });
-
-  context.shadowColor = "transparent";
-  for (const { chain, width } of fingers) drawFinger(context, chain, width + 2.4, HAND_EDGE);
-  for (const { chain, width } of fingers) drawFinger(context, chain, width, SKIN);
-
-  // A last pass of palm skin over the finger bases: it swallows the little
-  // outline each finger carries at its root, so the hand reads as one shape
-  // with fingers growing out of the palm, the way a hand actually looks.
-  context.shadowColor = "transparent";
-  smoothChain(context, palm);
-  context.closePath();
-  context.fillStyle = SKIN;
-  context.fill();
-
-  context.restore();
 }
 
 // A warm pool of light, so she stands in the same room as the rest of the app.
@@ -198,20 +124,6 @@ function drawBody(context) {
   context.fill();
   roundRect(context, 184, 364, 28, 18, 9);
   context.fill();
-
-  // arms, drawn before the sweater so the sleeves sit under the shoulders
-  context.lineCap = "round";
-  [
-    [140, 250, RIGHT_HAND.x + 6, RIGHT_HAND.y - 18],
-    [220, 250, LEFT_HAND.x - 6, LEFT_HAND.y - 18],
-  ].forEach(([x1, y1, x2, y2]) => {
-    context.beginPath();
-    context.moveTo(x1, y1);
-    context.lineTo(x2, y2);
-    context.strokeStyle = HOODIE_DEEP;
-    context.lineWidth = 19;
-    context.stroke();
-  });
 
   // the hood, bunched behind her neck
   context.beginPath();
@@ -303,13 +215,26 @@ function drawBody(context) {
   context.closePath();
   context.fill();
   context.restore();
+}
 
-  // cuffs
-  [[RIGHT_HAND.x + 6, RIGHT_HAND.y - 26], [LEFT_HAND.x - 6, LEFT_HAND.y - 26]].forEach(([cx, cy]) => {
+// Both sleeves, each a shoulder-to-elbow-to-wrist bend that follows the hand.
+function drawArms(context, wrists) {
+  context.lineCap = "round";
+  context.lineJoin = "round";
+
+  SHOULDERS.forEach((shoulder, index) => {
+    const wrist = wrists[index];
+    const elbow = {
+      x: (shoulder.x + wrist.x) / 2 + shoulder.out * 30,
+      y: (shoulder.y + wrist.y) / 2 + 26,
+    };
+
     context.beginPath();
-    context.ellipse(cx, cy, 11, 6, 0, 0, TAU);
-    context.fillStyle = TRIM;
-    context.fill();
+    context.moveTo(shoulder.x, shoulder.y);
+    context.quadraticCurveTo(elbow.x, elbow.y, wrist.x, wrist.y);
+    context.strokeStyle = HOODIE_DEEP;
+    context.lineWidth = 19;
+    context.stroke();
   });
 }
 
@@ -373,7 +298,7 @@ function drawEye(context, x, blink, dir) {
   });
 }
 
-function drawHead(context, { blink, mouthOpen }) {
+function drawHead(context, { blink, mouthOpen, brow, smile }) {
   // neck
   context.fillStyle = SKIN;
   roundRect(context, 164, 180, 32, 42, 15);
@@ -492,14 +417,15 @@ function drawHead(context, { blink, mouthOpen }) {
   drawEye(context, 157, blink, -1);
   drawEye(context, 203, blink, 1);
 
-  // eyebrows: soft arcs, well above the eyes
+  // eyebrows: soft arcs that lift and settle while she signs, because a raised
+  // brow is part of the grammar of a sign, not decoration.
   context.strokeStyle = "rgba(8, 20, 32, 0.7)";
   context.lineWidth = 3;
   context.lineCap = "round";
   [157, 203].forEach((x) => {
     context.beginPath();
-    context.moveTo(x - 10, EYE_Y - 21);
-    context.quadraticCurveTo(x, EYE_Y - 25, x + 10, EYE_Y - 20);
+    context.moveTo(x - 10, EYE_Y - 21 - brow);
+    context.quadraticCurveTo(x, EYE_Y - 25 - brow * 1.3, x + 10, EYE_Y - 20 - brow);
     context.stroke();
   });
 
@@ -514,11 +440,11 @@ function drawHead(context, { blink, mouthOpen }) {
   // mouth
   if (mouthOpen) {
     context.beginPath();
-    context.ellipse(180, 187, 10, 8, 0, 0, TAU);
+    context.ellipse(180, 187, 10, 7.5 + smile, 0, 0, TAU);
     context.fillStyle = "#a1503c";
     context.fill();
     context.beginPath();
-    context.ellipse(180, 190, 5.5, 3, 0, 0, TAU);
+    context.ellipse(180, 190 + smile * 0.4, 5.5, 2.6 + smile * 0.4, 0, 0, TAU);
     context.fillStyle = "#d97c6c";
     context.fill();
   } else {
@@ -527,7 +453,7 @@ function drawHead(context, { blink, mouthOpen }) {
     context.lineWidth = 3.6;
     context.lineCap = "round";
     context.moveTo(169, 183);
-    context.quadraticCurveTo(180, 193, 191, 183);
+    context.quadraticCurveTo(180, 193 + smile * 1.6, 191, 183);
     context.stroke();
   }
 }
@@ -582,12 +508,18 @@ function drawChip(context, text) {
 }
 
 export default function drawNour(context, width, height, state) {
-  const { right = null, left = null, word = "", letter = null, speaking = false, time = 0, motion = {} } = state;
+  const { right = null, left = null, word = "", letter = null, speaking = false, time = 0, motion = {}, id = "nour" } = state;
 
   const scale = Math.min(width / DESIGN_W, height / DESIGN_H);
   const bob = Math.sin(time / 700) * 2.2;
-  const blink = Math.sin(time / 1550) > 0.985;
+  const signing = Boolean(word);
+
+  // Her eyes stay open while she signs: a sign is read with the whole face.
+  const blink = !signing && Math.sin(time / 1550) > 0.985;
   const mouthOpen = speaking && Math.sin(time / 190) > 0.1;
+
+  const brow = signing ? 1.7 + Math.sin(time / 520) * 1.5 : Math.sin(time / 1500) * 0.9;
+  const smile = signing ? Math.sin(time / 430) * 1.1 : 0;
 
   // Path values are authored small; amplified so a gesture reads at panel size.
   const dx = (motion.rx || 0) * MOTION_X;
@@ -599,24 +531,27 @@ export default function drawNour(context, width, height, state) {
   context.translate((width - DESIGN_W * scale) / 2, (height - DESIGN_H * scale) / 2 + bob * scale);
   context.scale(scale, scale);
 
+  // Positive rx brings both hands towards the centre; negative takes them apart.
+  const wrists = [
+    { x: RIGHT_HAND.x + dx, y: RIGHT_HAND.y + dy },
+    { x: LEFT_HAND.x - dx, y: LEFT_HAND.y + dy },
+  ];
+
+  const rightShape = shapeFor("right", right, id);
+  const leftShape = shapeFor("left", left, id);
+
   drawGlow(context);
   drawBody(context);
-  drawHead(context, { blink, mouthOpen });
-  if (word) drawSparkles(context, time);
+  drawArms(context, wrists);
+  drawHead(context, { blink, mouthOpen, brow, smile });
+  if (signing) drawSparkles(context, time);
 
-  // Positive rx brings both hands towards the centre; negative takes them apart.
-  drawHand(context, right, {
-    x: RIGHT_HAND.x + dx,
-    y: RIGHT_HAND.y + dy,
-    scale: handScale,
-    flip: true,
-  });
-  drawHand(context, left, {
-    x: LEFT_HAND.x - dx,
-    y: LEFT_HAND.y + dy,
-    scale: handScale,
-    flip: false,
-  });
+  if (rightShape) {
+    drawCartoonHand(context, rightShape, { ...wrists[0], scale: handScale, flip: true });
+  }
+  if (leftShape) {
+    drawCartoonHand(context, leftShape, { ...wrists[1], scale: handScale, flip: false });
+  }
 
   drawChip(context, letter ? `${word} · ${letter}` : word);
 
